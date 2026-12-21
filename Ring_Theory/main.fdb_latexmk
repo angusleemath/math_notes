@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1797821822.94222 "c:/Users/angus/Downloads/math_notes/math_notes/Ring_Theory/main.tex" "main.pdf" "main" 1797821824.19834 0
+["pdflatex"] 1797821965.03709 "c:/Users/angus/Downloads/math_notes/math_notes/Ring_Theory/main.tex" "main.pdf" "main" 1797821966.29767 0
   "C:/Users/angus/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1797816805 171422 aeaffeadfb67f81f26c245a0923466b3 ""
   "C:/Users/angus/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1797816528 13426958 ebd44da5c6cf117759b32f179af50873 ""
   "C:/Users/angus/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc" 1256929440 2375 baa924870cfb487815765f9094cf3728 ""
@@ -213,10 +213,10 @@
   "C:/Users/angus/AppData/Local/Programs/MiKTeX/tex/latex/xkeyval/xkeyval.sty" 1656236919 4937 4ce600ce9bd4ec84d0250eb6892fcf4f ""
   "c:/Users/angus/Downloads/math_notes/math_notes/Ring_Theory/main.tex" 1797821767 6880 149a9f003b6c455d87cee4aa59d56080 ""
   "cover.tex" 1797821767 6179 a4503cd017611ed7c3aa1b60a7c983ee ""
-  "main.aux" 1797821824 448 df7341d9355f7111d45b241df3d577ad "pdflatex"
-  "main.out" 1797821824 262 8d94bb70f14b9b7daaa8b8cef22cc840 "pdflatex"
+  "main.aux" 1797821966 448 df7341d9355f7111d45b241df3d577ad "pdflatex"
+  "main.out" 1797821966 262 8d94bb70f14b9b7daaa8b8cef22cc840 "pdflatex"
   "main.tex" 1797821767 6880 149a9f003b6c455d87cee4aa59d56080 ""
-  "main.toc" 1797821824 163 e24fadc24edf64983e723387264a35c0 "pdflatex"
+  "main.toc" 1797821966 163 e24fadc24edf64983e723387264a35c0 "pdflatex"
   (generated)
   "main.aux"
   "main.fls"
