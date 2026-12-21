@@ -1,0 +1,159 @@
+
+
+% --- Packages ---
+
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, arrows.meta}
+\usepackage{amsmath, amssymb}
+\usepackage[letterspace=220]{microtype}
+\usepackage{pdftexcmds}
+
+% --- Fonts (Pre-installed in Overleaf for pdfLaTeX) ---
+\usepackage[T1]{fontenc}
+
+% Capture font families without overriding your default body fonts
+\let\savedrmdefault\rmdefault
+\let\savedsfdefault\sfdefault
+
+\usepackage{PlayfairDisplay} % High-contrast serif for the course title
+\edef\covertitlefont{\rmdefault}
+
+\usepackage{lato}            % Clean sans-serif for NOTES / FALL 2026
+\edef\coverlabelfont{\sfdefault}
+
+\usepackage{miama}           % Handwritten script for student name & "key formula"
+
+\let\rmdefault\savedrmdefault
+\let\sfdefault\savedsfdefault
+
+% --- Custom Macros ---
+\newcommand{\covercourse}{Topology}
+\newcommand{\coversemester}{Fall 2026}
+\newcommand{\coverstudent}{Maya Chen}
+\newcommand{\coverkeyformula}{V - E + F = 2}
+
+\newcommand{\course}[1]{\renewcommand{\covercourse}{#1}}
+\newcommand{\semester}[1]{\renewcommand{\coversemester}{#1}}
+\newcommand{\student}[1]{\renewcommand{\coverstudent}{#1}}
+\newcommand{\keyformula}[1]{\renewcommand{\coverkeyformula}{#1}}
+
+% --- Color Palettes (mint, peach, lavender) ---
+\makeatletter
+\newcommand{\palette}[1]{%
+  \ifnum\pdf@strcmp{#1}{mint}=0
+    \definecolor{bgBottomLeft}{HTML}{E7F3DB}%
+    \definecolor{bgTopRight}{HTML}{C1DAD7}%
+    \definecolor{accentDark}{HTML}{3B7364}%
+    \definecolor{accentMuted}{HTML}{5E8B7E}%
+  \else\ifnum\pdf@strcmp{#1}{peach}=0
+    \definecolor{bgBottomLeft}{HTML}{FDE1C3}%
+    \definecolor{bgTopRight}{HTML}{F2BDC6}%
+    \definecolor{accentDark}{HTML}{B34955}%
+    \definecolor{accentMuted}{HTML}{BA6B73}%
+  \else\ifnum\pdf@strcmp{#1}{lavender}=0
+    \definecolor{bgBottomLeft}{HTML}{E1E7FA}%
+    \definecolor{bgTopRight}{HTML}{CFC0E8}%
+    \definecolor{accentDark}{HTML}{5C478B}%
+    \definecolor{accentMuted}{HTML}{7A68A6}%
+  \else
+    % Default fallback to mint
+    \definecolor{bgBottomLeft}{HTML}{E7F3DB}%
+    \definecolor{bgTopRight}{HTML}{C1DAD7}%
+    \definecolor{accentDark}{HTML}{3B7364}%
+    \definecolor{accentMuted}{HTML}{5E8B7E}%
+  \fi\fi\fi
+}
+\makeatother
+
+% --- Helper: 4-Point Sparkle ---
+\newcommand{\drawsparkle}[3]{% #1 = coordinate, #2 = scale, #3 = color
+  \begin{scope}[shift={#1}, scale=#2]
+    \fill[#3] (0,1) .. controls (0.15,0.15) .. (1,0)
+                    .. controls (0.15,-0.15) .. (0,-1)
+                    .. controls (-0.15,-0.15) .. (-1,0)
+                    .. controls (-0.15,0.15) .. (0,1) -- cycle;
+  \end{scope}
+}
+
+% --- Cover Page Generator ---
+\newcommand{\makecover}{%
+  \thispagestyle{empty}%
+  \null%
+  \begin{tikzpicture}[remember picture, overlay]
+    % 1. Diagonal Gradient Background
+    \shade[bottom color=bgBottomLeft, top color=bgTopRight, shading angle=45]
+      (current page.south west) rectangle (current page.north east);
+
+    % 2. Subtle Inset Rounded Border
+    \draw[white, opacity=0.55, line width=0.9pt, rounded corners=14pt]
+      ($(current page.south west) + (1.2cm, 1.2cm)$) rectangle
+      ($(current page.north east) - (1.2cm, 1.2cm)$);
+
+    % 3. Header Text Block (Left-aligned)
+    \node[anchor=north west, align=left, text width=15cm]
+      at ($(current page.north west) + (2.6cm, -3.2cm)$) {%
+        % "Notes"
+        {\fontfamily{\coverlabelfont}\bfseries\fontsize{9.5}{11}\selectfont\color{accentMuted}%
+         \textls{\MakeUppercase{Notes}}}\\[1.4cm]
+        % Course Title
+        {\fontfamily{\covertitlefont}\bfseries\fontsize{54}{60}\selectfont\color{accentDark}%
+         \covercourse}\\[0.5cm]
+        % Thin Accent Rule
+        {\color{accentMuted}\rule{2.8cm}{0.9pt}}\\[0.55cm]
+        % Semester
+        {\fontfamily{\coverlabelfont}\bfseries\fontsize{10}{12}\selectfont\color{accentMuted}%
+         \textls{\MakeUppercase{\coversemester}}}\\[0.35cm]
+        % Student Name
+        {\fmmfamily\fontsize{26}{30}\selectfont\color{accentMuted}%
+         \coverstudent}%
+      };
+
+    % 4. Key Formula Section (Lower Center)
+    \coordinate (formulaCenter) at ($(current page.center) + (0.4cm, -5.2cm)$);
+
+    % Math Formula inside the Oval
+    \node[accentDark, align=center] (mathnode) at (formulaCenter) {%
+      {\LARGE $\displaystyle \coverkeyformula$}%
+    };
+
+    % Hand-drawn Imperfect Oval (smooth parametric loop with subtle overlap)
+    \draw[accentMuted, line width=1.1pt, line cap=round]
+      let \p1 = ($(mathnode.east)-(mathnode.center)$),
+          \p2 = ($(mathnode.north)-(mathnode.center)$),
+          \n1 = {\x1 + 1.15cm},
+          \n2 = {\y2 + 0.95cm} in
+      [shift={(formulaCenter)}]
+      plot[domain=205:582, samples=90, smooth, variable=\t]
+      ({\n1*cos(\t) + 0.08cm*sin(2*\t) + 0.0004cm*(\t-390)},
+       {\n2*sin(\t) + 0.06cm*cos(2*\t) - 0.0005cm*(\t-390)});
+
+    % "key formula" Script Label
+    \node[accentMuted, rotate=8, anchor=east] (keylabel)
+      at ($(mathnode.north) + (-0.8cm, 2.7cm)$) {%
+        {\fmmfamily\fontsize{22}{26}\selectfont Chinese Remainder Theorem}%
+      };
+
+    % Curved Arrow from "key formula" to Oval
+    \draw[accentMuted, line width=0.9pt, line cap=round, -{Straight Barb[length=4pt, width=4pt]}]
+      ($(keylabel.east) + (0.15cm, 0.05cm)$)
+      .. controls ($(keylabel.east) + (1.5cm, 0.1cm)$) and ($(mathnode.north) + (0.7cm, 1.9cm)$) ..
+      ($(mathnode.north) + (0.2cm, 1.05cm)$);
+
+    % 5. Decorative Sparkles
+    \drawsparkle{($(mathnode.north east) + (1.8cm, 0.9cm)$)}{0.24}{accentDark}
+    \drawsparkle{($(mathnode.north east) + (2.4cm, 0.3cm)$)}{0.13}{accentMuted}
+    \drawsparkle{($(mathnode.south west) + (-1.3cm, -0.7cm)$)}{0.15}{accentDark}
+
+  \end{tikzpicture}
+  \clearpage
+}
+
+% ==========================================
+% USER CONFIGURATION (Edit these 5 lines!)
+% ==========================================
+\course{Ring\hspace{0.3em}Theory}
+\palette{mint} % Options: mint, peach, lavender
+\keyformula{R / \Big(\prod_{i=1}^{n} I_i\Big) \cong R / I_1 \times R / I_2 \times \dots \times R / I_n}
+\semester{Winter 2026}
+\student{Angus Lee}
