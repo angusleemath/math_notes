@@ -1,0 +1,1085 @@
+\documentclass[letterpaper,12pt]{article}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{comment}
+\usepackage[T1]{fontenc}
+\usepackage[left=25mm,top=20mm,right=20mm,bottom=20mm]{geometry}
+\usepackage{graphicx, fancyhdr}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=sectionAccent,
+    citecolor=sectionAccent
+}
+\usepackage{cleveref}  % Package cleveref must come *after* hyperref
+\usepackage{xcolor}
+\definecolor{sectionAccent}{HTML}{CEC1E7}
+\usepackage{enumitem}
+\usepackage{mathtools}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\newcommand{\R}{\mathbb{R}} % Reals
+\newcommand{\Q}{\mathbb{Q}} % Rationals
+\newcommand{\Z}{\mathbb{Z}} % Integers
+\newcommand{\N}{\mathbb{N}} % Naturals
+\newcommand{\C}{\mathbb{C}} % Complex numbers
+\newcommand{\Fp}{\mathbb{F}_p} % Finite field of order p
+\newcommand{\Fpx}{\mathbb{F}_p[x]} % Finite field polynomials
+\newcommand{\Zx}{\mathbb{Z}[x]} % Ring of polynomials with integer coefficients
+\newcommand{\Qx}{\mathbb{Q}[x]} % Ring of polynomials with rational coefficients
+\input{cover}
+\usepackage{libertinus-type1}
+\let\Bbbk\relax
+\usepackage{libertinust1math}
+\titleformat{\section}[display]
+    {\bfseries\LARGE}
+    {\color{sectionAccent}\fontsize{48}{48}\selectfont\thesection}
+    {2pt}{}[{\color{sectionAccent}\titlerule[2pt]}]
+
+\titleformat{name=\section,numberless}[display]
+    {\bfseries\LARGE}
+    {}
+    {0pt}{}[{\color{sectionAccent}\titlerule[2pt]}]
+
+% --- Watercolor Splash Styling for Subsections ---
+\colorlet{wc0}{sectionAccent}
+\colorlet{wc1}{sectionAccent!75!white}
+\colorlet{wc2}{sectionAccent!85!black}
+\newlength\hw
+\newcommand\splash[1]{%
+  \settowidth\hw{#1}%
+  \tikz[baseline]{%
+    \foreach \i in {1,...,6}{%
+      \pgfmathsetmacro\a{12*rand}%
+      \pgfmathsetmacro\x{.5+.12*rand}%
+      \pgfmathsetmacro\w{.52+.2*rnd}%
+      \pgfmathsetmacro\h{.85+.4*rnd}%
+      \pgfmathtruncatemacro\c{mod(\i,3)}%
+      \fill[wc\c, fill opacity=0.18, overlay, shift={(\x\hw,.65ex)}, rotate=\a]
+        (0,0) ellipse ({\w\hw} and {\h em});%
+    }%
+    \node[anchor=base west, inner sep=0pt]{#1};%
+  }%
+}
+\newcommand\splashsub[1]{\splash{\thesubsection\hspace{0.7em}#1}}
+\newcommand\splashsubstar[1]{\splash{#1}}
+
+\titleformat{\subsection}
+    {\large\bfseries}
+    {}
+    {0pt}
+    {\splashsub}
+
+\titleformat{name=\subsection,numberless}
+    {\large\bfseries}
+    {}
+    {0pt}
+    {\splashsubstar}
+
+% Ensure sections and subsections are numbered (secnumdepth was 0, which hid \thesection)
+\setcounter{secnumdepth}{3}
+\setcounter{section}{-1}
+
+% --- Table of Contents Styling (matching section aesthetic) ---
+\renewcommand{\contentsname}{Table of Contents}
+
+\titlecontents{section}
+    [2.2em]
+    {\addvspace{0.8em}\bfseries\large}
+    {\contentslabel[\textcolor{sectionAccent}{\thecontentslabel}]{2.2em}}
+    {\hspace*{-2.2em}}
+    {\;\textcolor{sectionAccent}{\titlerule*[0.6pc]{.}}\;\contentspage}
+
+\titlecontents{subsection}
+    [4.4em]
+    {\addvspace{0.25em}\normalsize}
+    {\contentslabel[\textcolor{sectionAccent}{\thecontentslabel}]{2.2em}}
+    {\hspace*{-2.2em}}
+    {\;\titlerule*[0.6pc]{.}\;\contentspage}
+
+% --- Theorem Environments ---
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}[definition]{Example}
+
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\setlength{\parskip}{0.5\baselineskip}
+\setlength{\parindent}{20pt}
+
+\begin{document}   %%%%%%%%%%%%%% START PAYING ATTENTION AROUND HERE
+\makecover
+\clearpage
+
+\tableofcontents
+\clearpage
+\section{Prerequisites}\label{Prerequisites}
+The intended audience of this text is lower level undergraduate students in pure mathematics. It is designed to be a second text in abstract algebra after a first text in basic group theory. As such, basic knowledge of groups will be assumed throughout the chapters.
+
+Some familiarity with classic results from elementary number theory is expected but will be explicitly stated as needed.
+
+Fluency with topics like introductory linear algebra is expected and facts from such topics will be used without explanation.
+\clearpage
+
+\section{Introduction to Rings}\label{Introduction to Rings}
+\subsection{Definition of a Ring}
+
+Up to this point, an abelian group $(G, +)$ gives us a single operation where addition behaves nicely: it is associative, commutative, has an identity $0$, and every element has an additive inverse. A \emph{ring} takes this familiar structure and adds a second operation---multiplication---along with a rule ensuring that the two operations play well together.
+
+\begin{definition}[Ring]\label{Ring}
+A \textbf{ring} is a set $R$ equipped with two binary operations, typically called addition ($+$) and multiplication ($\cdot$), satisfying the following axioms:
+\begin{enumerate}[label=(\arabic*), itemsep=2pt, topsep=4pt]
+    \item $(R, +)$ is an abelian group, with additive identity denoted $0$ and the additive inverse of $a \in R$ denoted $-a$.
+    \item Multiplication is associative: $(ab)c = a(bc)$ for all $a, b, c \in R$.
+    \item Distributive Property: For all $a, b, c \in R$,
+    \[
+        a(b + c) = ab + ac \qquad \text{and} \qquad (a + b)c = ac + bc.
+    \]
+\end{enumerate}
+\end{definition}
+
+It is important to note that we do \emph{not} assume multiplication is commutative, nor that every nonzero element has a multiplicative inverse. When a ring satisfies extra properties, we name it accordingly:
+\begin{itemize}[itemsep=2pt, topsep=4pt]
+    \item If there exists an element $1 \in R$ such that $1 \cdot a = a \cdot 1 = a$ for all $a \in R$, we call $R$ a \textbf{ring with unity} (or a \textbf{unital ring}).
+    \item If $ab = ba$ for all $a, b \in R$, we call $R$ a \textbf{commutative ring}.
+    \item If $R$ is a commutative ring with unity (with $1 \neq 0$) such that, for all nonzero $a \in R$, there exists an element $a^{-1}\in R$ such that $a \cdot a^{-1} = 1$, we call $R$ a \textbf{field}.
+\end{itemize}
+
+\begin{remark}
+Some textbooks use an alternative definition where a ring has a multiplicative identity. Keep that in mind when reading external references---unless stated otherwise, we will clearly note when we are assuming a ring is unital or commutative. However, we will assume the multiplicative identity does not equal to additive identity as the only ring where $1 = 0$ is the trivial ring, $R = \{0\}$ (Note that if we allowed $1 =0$, our definition of a field would not work as the set \{0\} is actually not a field).
+\end{remark}
+
+\begin{example}[Classic Examples of Rings]
+Here are a few foundational examples to keep in mind as we build up the theory:
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{The integers $\Z$:} Under ordinary addition and multiplication, $\Z$ is the classic commutative ring with unity. Notice that most elements do not have multiplicative inverses in $\Z$, which is what distinguishes a ring from a field.
+    \item \textbf{The number systems $\Q, \R, \C$:} The rationals, reals, and complex numbers are all commutative rings with unity. In fact, they are \emph{fields}, since every nonzero element has a multiplicative inverse.
+    \item \textbf{Polynomial rings $\Zx, \Qx, \Fpx$:} The set of polynomials in an indeterminate $x$ with coefficients in $\Z$ (written $\Zx$), $\Q$ (written $\Qx$), or $\Fp$ (written $\Fpx$) forms a commutative ring with unity under standard polynomial addition and multiplication.
+    \item \textbf{The integers modulo $n$, $\Z_n$ (also denoted as $\Z/n\Z$):} With addition and multiplication taken modulo $n$, $\Z_n$ is a finite commutative ring with unity. When $n = p$ is prime, every nonzero element is invertible. In other words, $\Z_p$ is a field with p elements, typically denoted as $\Fp$.
+    \item \textbf{Matrix rings $M_n(\R)$:} For $n \geq 2$, the set of $n \times n$ real matrices with matrix addition and multiplication is a ring with unity (the identity matrix $I_n$), but it is \emph{not} commutative.
+\end{itemize}
+\end{example}
+
+\subsection{Basic Properties of Rings}\label{Basic Properties of Rings}
+
+Before we explore the more interesting propertyes of rings, let us verify a few elementary facts directly from the ring axioms. Along the way, we will even see a surprising redundancy in the definition of a unital ring.
+
+\begin{proposition}[Unity Forces Commutativity of Addition]\label{Unity Forces Commutativity of Addition}
+Suppose $(R, +, \cdot)$ satisfies all the axioms of a ring with unity \emph{except} possibly commutativity of addition (that is, $(R, +)$ is merely a group). Then $(R, +)$ is automatically abelian.
+\end{proposition}
+
+\begin{proof}
+Let $a, b \in R$, and consider the product $(1 + 1)(a + b)$. We expand this expression in two different ways using left and right distributivity.
+
+First, distribute on the right:
+\[
+    (1 + 1)(a + b) = 1(a + b) + 1(a + b) = (a + b) + (a + b).
+\]
+Second, distribute on the left:
+\[
+    (1 + 1)(a + b) = (1 + 1)a + (1 + 1)b = (a + a) + (b + b).
+\]
+Equating the two results (and using associativity of addition) gives
+\[
+    a + (b + a) + b = a + (a + b) + b.
+\]
+Since $(R, +)$ is a group, we can cancel $a$ on the left (by adding $-a$) and cancel $b$ on the right (by adding $-b$) to obtain $b + a = a + b$. As $a, b \in R$ were arbitrary, $(R, +)$ is abelian.
+\end{proof}
+
+\begin{proposition}[Basic Properties of Multiplication]\label{Basic Properties of Multiplication}
+Let $R$ be a ring. For all $a, b \in R$, the following hold:
+\begin{enumerate}[label=(\arabic*), itemsep=2pt, topsep=4pt]
+    \item $0a = a0 = 0$.
+    \item $(-a)b = a(-b) = -(ab)$.
+    \item $(-a)(-b) = ab$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}[label=(\arabic*), itemsep=4pt, topsep=4pt]
+    \item Since $0 = 0 + 0$, right distributivity gives
+    \[
+        0a = (0 + 0)a = 0a + 0a.
+    \]
+    Adding $-(0a)$ to both sides (or using cancellation in the group $(R, +)$) yields $0 = 0a$. Similarly, left distributivity gives $a0 = a(0 + 0) = a0 + a0$, so $a0 = 0$.
+
+    \item To show $(-a)b = -(ab)$, it suffices to show that $(-a)b$ is the additive inverse of $ab$ in $(R, +)$, since additive inverses in a group are unique. Using right distributivity and part (1),
+    \[
+        ab + (-a)b = (a + (-a))b = 0b = 0.
+    \]
+    Hence $(-a)b = -(ab)$. An identical argument using left distributivity gives
+    \[
+        ab + a(-b) = a(b + (-b)) = a0 = 0,
+    \]
+    so $a(-b) = -(ab)$ as well.
+
+    \item Applying part (2) twice gives
+    \[
+        (-a)(-b) = -(a(-b)) = -(-(ab)) = ab,
+    \]
+    where the last equality holds because the inverse of an inverse in the group $(R, +)$ is the original element.
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Uniqueness of the Multiplicative Identity]\label{Uniqueness of the Multiplicative Identity}
+If $R$ is a ring with unity, then its multiplicative identity is unique.
+\end{proposition}
+
+\begin{proof}
+Suppose $1, 1' \in R$ are both multiplicative identities. Then, using the identity property of $1'$ in the first equality and the identity property of $1$ in the second,
+\[
+    1 = 1 \cdot 1' = 1'.
+\]
+Thus $R$ has a unique multiplicative identity.
+\end{proof}
+
+\begin{remark}
+The additive identity $0$ and the additive inverse $-a$ of each $a \in R$ are also unique, immediately from the fact that $(R, +)$ is a group.
+\end{remark}
+
+\subsection{Subrings}\label{Subrings}
+
+Just as we studied subgroups inside a group, we often want to look at smaller rings living inside a larger one.
+
+\begin{definition}[Subring]\label{Subring}
+Let $R$ be a ring. A subset $S \subseteq R$ is called a \textbf{subring} of $R$ if $S$ is itself a ring under the same addition and multiplication operations inherited from $R$.
+\end{definition}
+
+Fortunately, we do not need to re-verify every single ring axiom to check whether a subset is a subring.
+
+\begin{proposition}[Subring Test]\label{Subring Test}
+A nonempty subset $S \subseteq R$ of a ring $R$ is a subring if and only if for all $a, b \in S$:
+\begin{enumerate}[label=(\arabic*), itemsep=2pt, topsep=4pt]
+    \item $a - b \in S$, and
+    \item $ab \in S$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+$\left(\implies\right)$ If $S$ is a subring, then $(S, +)$ is a subgroup of $(R, +)$, so $a - b = a + (-b) \in S$ for all $a, b \in S$; and since multiplication is a binary operation on $S$, we also have $ab \in S$.
+
+$\left(\impliedby\right)$ Conversely, suppose $S$ is nonempty and satisfies (1) and (2). By the one-step subgroup test, condition (1) implies that $(S, +)$ is a subgroup of $(R, +)$. Since $(R, +)$ is abelian, $(S, +)$ is automatically abelian as well. Condition (2) ensures that multiplication is a well-defined binary operation on $S$. Finally, associativity of multiplication and both distributive laws hold for all elements of $R$, so they automatically hold for all elements of $S$. Therefore $S$ is a subring of $R$.
+\end{proof}
+
+\begin{remark}
+Again, other resources may require a subring of a unital ring $R$ to contain the multiplicative identity $1_R$. Under our definition, a subring need not contain $1_R$ (and need not even be unital itself), as the example $n\Z$ below illustrates.
+\end{remark}
+
+\begin{example}[Examples of Subrings]
+Using the rings we introduced earlier, we immediately get several natural families of subrings:
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{Number systems:} We have the nested chain of subrings $\Z \subseteq \Q \subseteq \R \subseteq \C$.
+    \item \textbf{Multiples of $n$ in $\Z$:} For any integer $n$, the set $n\Z = \{nk : k \in \Z\}$ is a subring of $\Z$: it is nonempty ($0 \in n\Z$), and for any $nk, n\ell \in n\Z$, both $nk - n\ell = n(k - \ell)$ and $(nk)(n\ell) = n(nk\ell)$ lie in $n\Z$. Notice that for $n \geq 2$, $n\Z$ has no multiplicative identity.
+    \item \textbf{Polynomial rings:} The ring $\Zx$ is a subring of $\Qx$ (a difference or product of polynomials with integer coefficients still has integer coefficients). Likewise, the constant polynomials in $\Zx$ form a subring essentially identical to $\Z$.
+    \item \textbf{Matrix subrings:} In $M_n(\R)$, the set of upper-triangular matrices is a subring, and the set of diagonal matrices is a \emph{commutative} subring living inside the noncommutative ring $M_n(\R)$.
+\end{itemize}
+\end{example}
+
+\begin{proposition}[Subring of a Commutative Ring]\label{Subring of a Commutative Ring}
+If $R$ is a commutative ring and $S \subseteq R$ is a subring, then $S$ is also commutative.
+\end{proposition}
+
+\begin{proof}
+Let $a, b \in S$. Because $S \subseteq R$, we also have $a, b \in R$. Since multiplication in $S$ is inherited from $R$ and $R$ is commutative, we obtain $ab = ba$. Thus $S$ is commutative.
+\end{proof}
+
+\begin{remark}
+The analogous statement does \emph{not} hold for unity: a subring of a ring with unity need not have a multiplicative identity. For a concrete counterexample, consider $\Z$ (which has unity $1$) and its subring $2\Z$. As shown above, $2\Z$ is a subring of $\Z$, yet it has no multiplicative identity (any $e \in 2\Z$ satisfying $e \cdot 2 = 2$ would have to be $e = 1$, which does not lie in $2\Z$).
+\end{remark}
+
+\subsection{Units, Zero Divisors, and Nilpotent Elements}\label{Units, Zero Divisors, and Nilpotent Elements}
+
+In a general ring, multiplication can behave quite differently from multiplication in $\Q$ or $\R$. Two kinds of elements capture this difference: elements that \emph{can} be inverted, called \textit{units}, and nonzero elements that can multiply together to give $0$, called \textit{zero divisors}.
+
+\begin{definition}[Unit]\label{Unit}
+Let $R$ be a ring with unity $1$. An element $u \in R$ is called a \textbf{unit} if there exists an element $v \in R$ such that $uv = vu = 1$. In this case, $v$ is called the \textbf{multiplicative inverse} of $u$, denoted $u^{-1}$. We denote the set of all units of $R$ as $R^\times$.
+\end{definition}
+
+Note that in a field $F$, every nonzero element is a unit, so $F^\times = F \setminus \{0\}$. Furthermore, for any unital ring $R$, the set $R^\times$ forms a group under multiplication.
+
+\begin{definition}[Zero Divisor]\label{Zero Divisor}
+Let $R$ be a ring. A nonzero element $a \in R$ is called a \textbf{zero divisor} if there exists a, not necessarily distinct, nonzero element $b \in R$ such that $ab = 0$ or $ba = 0$. We call the set $Ann(a) = \{b \in R \text{ such that }ab = 0\text{ or }ba = 0\}$ the annihilator of $a$.
+\end{definition}
+
+(In a noncommutative ring, one sometimes distinguishes between \emph{left} zero divisors and \emph{right} zero divisors and the left and right annihilators of $a$, which we denote $Ann_L(a)$ and $Ann_R(a)$ respectively.)
+
+\begin{example}[Units and Zero Divisors]
+\leavevmode
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{Units in $\Z$:} The only integers with integer multiplicative inverses are $1$ and $-1$, so $\Z^\times = \{1, -1\}$. There are no zero divisors in $\Z$ (this fact will be important in the next section).
+
+    \item \textbf{Units in $\Z_p$ ($p$ prime):} Every nonzero element $a \in \Z_p$ is a unit. Indeed, since $p$ is prime and $1 \leq a \leq p - 1$, we have $\gcd(a, p) = 1$. By B\'ezout's identity, there exist integers $x, y$ such that $ax + py = 1$, which gives $ax \equiv 1 \pmod{p}$. Thus $a$ has inverse $x \bmod p$, and $\Fp^\times = \Fp \setminus \{0\}$.
+
+    \item \textbf{Units and zero divisors in $\Z_n$:} Suppose $n$ is composite, say $n = rs$ with $1 < r, s < n$ and $r,s \in \N$. Then $r$ and $s$ are nonzero in $\Z_n$, yet $rs = n \equiv 0 \pmod{n}$, so both are zero divisors. More generally, a nonzero element $a \in \Z_n$ is a unit if and only if $\gcd(a, n) = 1$, and a zero divisor if and only if $\gcd(a, n) > 1$. For Example, consider the ring $\Z_6$: the units are $\{1, 5\}$ while the zero divisors are $\{2, 3, 4\}$ (since $2 \cdot 3 \equiv 0$ and $3 \cdot 4 \equiv 0 \pmod{6}$).
+
+    \item \textbf{Zero divisors in matrix rings:} In $M_2(\R)$, the nonzero matrix
+    \[
+        A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}
+    \]
+    is a zero divisor because $A \cdot A = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix} = 0$. Similarly, in $M_3(\R)$, the nonzero matrix
+    \[
+        C = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 0 \end{pmatrix}
+    \]
+    is a zero divisor because $C^2 = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix} \neq 0$, yet $C \cdot C^2 = C^3 = 0$. Of course, not all matrix zero divisors behave this way: for example, $\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$ and $\begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}$ are nonzero matrices whose product is $0$, even though squaring either one leaves it unchanged.
+\end{itemize}
+\end{example}
+
+Notice how the matrices $A$ and $C$ above were \textit{annihilated} by multiplying by \emph{themselves} repeatedly. This motivates a special class of zero divisors.
+
+\begin{definition}[Nilpotent Element]\label{Nilpotent Element}
+Let $R$ be a ring. An element $a \in R$ is called \textbf{nilpotent} if there exists a positive integer $k \geq 1$ such that $a^k = 0$.
+\end{definition}
+
+\begin{proposition}\label{Nonzero Nilpotent Elements Are Zero Divisors}
+    Every nonzero nilpotent element is automatically a zero divisor.
+\end{proposition}
+\begin{proof}
+    Let $k \geq 1$ be the \emph{smallest} positive integer such that $a^k = 0$. Because $a \neq 0$, we must have $k \geq 2$. By the minimality of $k$, the element $a^{k-1}$ is nonzero, and $a \cdot a^{k-1} = a^k = 0$. Thus $a$ is a zero divisor.
+\end{proof}
+
+\begin{example}[Nilpotent Elements]
+\leavevmode
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{Matrix Rings:} Looking back at our matrix zero divisors, both $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} \in M_2(\R)$ (with $A^2 = 0$) and $C = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 0 \end{pmatrix} \in M_3(\R)$ (with $C^2 \neq 0$ and $C^3 = 0$) are actually nilpotent! More generally, any strictly upper-triangular matrix in $M_n(\R)$ is nilpotent (this is a corollary of the Cayley-Hamilton Theorem).
+    \item \textbf{Modular rings:} In $\Z_8$, the element $2$ is nilpotent since $2^3 = 8 \equiv 0 \pmod{8}$. In $\Z_{12}$, the element $6$ is nilpotent since $6^2 = 36 \equiv 0 \pmod{12}$.
+    \item \textbf{Zero divisors that are not nilpotent:} In $\Z_6$, there are \emph{no} nonzero nilpotent elements. Indeed, for any integer $k \geq 1$, we have $2^k \equiv 2 \text{ or } 4$, $3^k \equiv 3$, and $4^k \equiv 4 \pmod{6}$, so none of the zero divisors $\{2, 3, 4\}$ is nilpotent.
+\end{itemize}
+\end{example}
+
+An element like a zero divisor \textit{loses information} when we multiply it by an element from its annihilator. Such behaviour actually has some interesting consequences. Notably, a zero divisor is not invertible.
+
+\begin{proposition}[Zero Divisors Cannot Be Units]\label{Zero Divisors Cannot Be Units}
+Let $R$ be a ring with unity (with $1 \neq 0$). No zero divisor in $R$ is a unit; that is, zero divisors do not have multiplicative inverses.
+\end{proposition}
+
+\begin{proof}
+Suppose for the sake of contradiction that an element $a \in R$ is both a zero divisor and a unit. Since $a$ is a unit, there exists $a^{-1} \in R$ such that $a^{-1}a = aa^{-1} = 1$. Since $a$ is a zero divisor, there exists a nonzero element $b \in R$ such that either $ab = 0$ or $ba = 0$. Without loss of generality, assume b is a right zero divisor such that $ab = 0$.
+
+Thus, multiplying on the left by $a^{-1}$ gives
+\[
+    b = 1 \cdot b = (a^{-1}a)b = a^{-1}(ab) = a^{-1} \cdot 0 = 0,
+\]
+contradicting $b \neq 0$. Therefore $a$ cannot be both a zero divisor and a unit.
+\end{proof}
+
+\subsection{Integral Domains}\label{Integral Domains}
+
+We, as humans, are used to arithmetic in fields like $\R$ or $\Q$ or even in rings like $\Z$. However, seeing as there is a significant departure from our intuitive understanding of arithmetic to arithmetic in rings, this motivatives the definition of a special class of rings. These are rings that behave most like the integers $\Z$: commutative, unital, and free of zero divisors.
+
+\begin{definition}[Integral Domain]\label{Integral Domain}
+A commutative ring $R$ with unity (with $1 \neq 0$) is called an \textbf{integral domain} if it has no zero divisors. Equivalently, for all $a, b \in R$,
+\[
+    ab = 0 \implies a = 0 \text{ or } b = 0.
+\]
+\end{definition}
+
+\begin{example}[Integral Domains and Non-Examples]
+\leavevmode
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{The integers $\Z$:} This is the classical integral domain (and is not a field).
+    \item \textbf{Every field:} Any field ($\Q, \R, \C, \Fp$) is automatically an integral domain: every nonzero element is a unit, and by the previous proposition, units cannot be zero divisors.
+    \item \textbf{Polynomial rings $\Zx, \Qx, \Fpx$:} If two nonzero polynomials have leading terms $a_m x^m$ and $b_n x^n$ with coefficients in an integral domain, then $a_m b_n \neq 0$, so their product has nonzero leading term $a_m b_n x^{m+n}$. Hence $\Zx$, $\Qx$, and $\Fpx$ are all integral domains.
+    \item \textbf{Non-examples:} For composite $n$, $\Z_n$ is commutative with unity but has zero divisors, so it is not an integral domain. For $n \geq 2$, $M_n(\R)$ fails both commutativity and having no zero divisors.
+\end{itemize}
+\end{example}
+
+Even though infinite integral domains like $\Z$ do not need to be a field, an interesting consequence of the definition of integral domains is that every finite integral domain is a field.
+
+\begin{proposition}[Finite Integral Domains Are Fields]\label{Finite Integral Domains Are Fields}
+Every finite integral domain is a field.
+\end{proposition}
+
+\begin{proof}
+Let $D$ be a finite integral domain. By definition, $D$ is already a commutative ring with unity (with $1 \neq 0$), so it suffices to show that every nonzero element of $D$ has a multiplicative inverse.
+
+Fix an arbitrary nonzero element $a \in D$, and consider the left multiplication map
+\[
+    \varphi_a : D \to D, \qquad \varphi_a(x) = ax.
+\]
+We claim that $\varphi_a$ is injective. Suppose $\varphi_a(x) = \varphi_a(y)$ for some $x, y \in D$. Then $ax = ay$, which rearranges to
+\[
+    a(x - y) = 0.
+\]
+Since $D$ is an integral domain and $a \neq 0$, we must have $x - y = 0$, so $x = y$. Thus $\varphi_a$ is injective.
+
+Because $D$ is a \emph{finite} set, any injective map from $D$ to itself must also be surjective (by the Pigeonhole Principle). In particular, since $1 \in D$, there exists some $b \in D$ such that $\varphi_a(b) = 1$, meaning $ab = 1$. Since $D$ is commutative, $ba = 1$ as well, so $a$ is a unit. As $a \in D \setminus \{0\}$ was arbitrary, $D$ is a field.
+\end{proof}
+
+\begin{remark}
+Finiteness is essential here: $\Z$ and $\Zx$ are infinite integral domains that are not fields. Although, fields like $\R$ and $\Q$ are infinite integral domains.
+\end{remark}
+
+\begin{proposition}[Subring of an Integral Domain]\label{Subring of an Integral Domain}
+Every subring $S$ of an integral domain $D$ has no zero divisors.
+\end{proposition}
+
+\begin{proof}
+Suppose for the sake of contradiction that $S$ contains zero divisors. Then there exist nonzero elements $a, b \in S$ such that $ab = 0$. Since $S \subseteq D$ and multiplication in $S$ is inherited from $D$, the elements $a$ and $b$ are also nonzero elements of $D$ satisfying $ab = 0$. This contradicts the assumption that $D$ is an integral domain. Therefore $S$ has no zero divisors.
+\end{proof}
+\begin{remark}
+     Subrings of integral domains need not be an integral domain. Consider the subring $2\Z$ of the ambient ring $Z$.
+\end{remark}
+
+\subsection{Characteristic of a Ring}\label{Characteristic of a Ring}
+
+For any ring $R$, any element $x \in R$, and any positive integer $n$, we denote the $n$-fold sum of $x$ with itself by
+\[
+    \underbrace{x+x+\cdots+x}_{n\text{ times}}= nx.
+\]
+(Note that $n$ is a natural number, not necessarily an element of $R$---this is just shorthand for repeated addition.)
+
+\begin{definition}[Characteristic of a Ring]\label{Characteristic of a Ring Definition}
+Let $R$ be a ring. The \textbf{characteristic} of $R$, denoted $\operatorname{char}(R)$, is the smallest positive number $n\in \N$ such that
+\[
+    nx = \underbrace{x+x+\cdots+x}_{n\text{ times}} = 0 \qquad \text{for all } x \in R.
+\]
+If no such positive integer exists, we say that $R$ has \textbf{characteristic $0$} and write $\operatorname{char}(R) = 0$.
+\end{definition}
+For example, $\operatorname{char}(\Z) = \operatorname{char}(\Q) = \operatorname{char}(\R) = 0$, whereas $\operatorname{char}(\Z_n) = n$ and $\operatorname{char}(\Fp) = p$.
+
+\begin{remark}
+If $R$ is a ring with unity $1$ with nonzero characteristic, then $\operatorname{char}(R)$ is simply the smallest positive integer $n$ such that $n \cdot 1 = 0$, because by distributivity
+\[
+    nx = \underbrace{x+x+\cdots+x}_{n\text{ times}} = \underbrace{(1+1+\cdots+1)\cdot x}_{n\text{ times}} = (n \cdot 1) \cdot x
+\]
+Notably, the characteristic in such a case is simply the order of $1$ in $(R,+)$. The proof is an exercise in number theory and left to the reader.
+\end{remark}
+
+\begin{proposition}[Characteristic of an Integral Domain]\label{Characteristic of an Integral Domain}
+Every integral domain has either characteristic $0$ or characteristic $p$ where $p$ is prime.
+\end{proposition}
+
+\begin{proof}
+Let $D$ be an integral domain, and let $n = \operatorname{char}(D)$. If $n = 0$, there is nothing to prove, so suppose $n > 0$. Because $D$ is an integral domain, we have $1 \neq 0$, which means $n \neq 1$.
+
+Let us write $n = ab$ for some integers $a, b$ with $1 \leq a,b \leq n$. Since $D$ is a ring with unity $1$ and nonzero characteristic, the previous remark tells us that $n$ is the smallest positive integer such that $n \cdot 1 = 0$. Using distributivity (and the fact that $1 \cdot 1 = 1$), we can factor $n \cdot 1$ as
+\[
+    0 = n \cdot 1 = (ab) \cdot 1 = (a \cdot 1)(b \cdot 1).
+\]
+Since $D$ is an integral domain, it has no zero divisors, so either $a \cdot 1 = 0$ or $b \cdot 1 = 0$. Without loss of generality, let us assume $a \cdot 1 = 0$. Then, by the minimality of $n$, we have that $n \leq a$. Combining that with the previous inequality, we have that $n = a$ and $b = 1$. Thus, the only factors of $n$ is itself and $1$, so we can conclude $n$ is prime. Thus, the characteristic of an integral domain is either $0$ or prime.
+\end{proof}
+
+\subsection{Polynomial Rings}\label{Polynomial Rings}
+
+We previously used $\Zx$, $\Qx$, and $\Fpx$ as classic examples of rings. However, they are actually a particularly important type of ring. We now formally define polynomial rings to study the relationship between itself and the coefficient ring.
+
+\begin{definition}[Polynomial Ring]\label{Polynomial Ring}
+Let $R$ be a ring and let $x$ be called an \textbf{indeterminate} (a variable). The \textbf{polynomial ring} over $R$, denoted $R[x]$ (read as $R$ adjoin $x$), is the set of all expressions $f(x)$ of the form
+\[
+    f(x) = a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n = \sum_{i=0}^{n} a_i x^i,
+\]
+where $n \geq 0$ is an integer and $a_0, a_1, \dots, a_n \in R$ are called the \textbf{coefficients} of $f$. Every element of a polynomial ring is called a formal polynomial. We think of $f$ as having $a_i = 0$ for all $i > n$, and two polynomials $\sum_{i=0}^{\infty} a_i x^i$ and $\sum_{i=0}^{\infty} b_i x^i$ are considered equal if and only if $a_i = b_i$ for every $i \geq 0$. (Equivalently, $R[x]$ can be viewed as the set of sequences $(a_0, a_1, a_2, \dots)$ in $R$ with only finitely many nonzero entries.)
+
+Addition and multiplication in $R[x]$ are defined as follows:
+
+for $f(x) = \sum_{i=0}^{m} a_i x^i$ and $g(x) = \sum_{j=0}^{n} b_j x^j$
+\begin{align*}
+    f(x) + g(x) &= \sum_{k=0}^{\max(m,n)} (a_k + b_k) x^k, \\
+    f(x) \cdot g(x) &= \sum_{k=0}^{m+n} c_k x^k, \qquad \text{where } c_k = \sum_{i+j=k} a_i b_j.
+\end{align*}
+The \textbf{zero polynomial} is the polynomial with all coefficients equal to $0$. If $f(x) \neq 0$, the largest index $n$ such that $a_n \neq 0$ is called the \textbf{degree} of $f$, denoted $\deg(f) = n$, and $a_n$ is called the \textbf{leading coefficient} of $f$.
+\begin{remark}
+    The degree of the zero polynomial is often left undefined or set to negative $1$ or negative infinity. However, it may be more intuitive to think of the zero polynomial as infinite degree since any element of the coefficient ring is a root of the zero polynomial.
+\end{remark}
+\end{definition}
+
+Note that the ring $R$ naturally sits inside $R[x]$ as the \textit{subring} of \emph{constant polynomials} (polynomials of the form $a_0$ with all higher coefficients equal to $0$). We will routinely identify $a \in R$ with the constant polynomial $a \in R[x]$.
+
+Whether a polynomial can be factored depends heavily on the coefficient ring we are working in!
+
+\begin{example}[Factorability Depends on the Coefficient Ring]
+\leavevmode
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{From $\Qx$ to $\R[x]$:} Consider $f(x) = x^2 - 2$. Its coefficients lie in $\Q$, but it has no rational roots (since $\sqrt{2} \notin \Q$), so $f(x)$ cannot be factored into lower-degree polynomials in $\Qx$. However, over the coefficient ring to $\R$, it factors as
+    \[
+        x^2 - 2 = (x - \sqrt{2})(x + \sqrt{2}) \in \R[x].
+    \]
+    \item \textbf{From $\R[x]$ to $\C[x]$:} Consider $g(x) = x^2 + 1 \in \R[x]$. Since $r^2 + 1 \geq 1 > 0$ for all $r \in \R$, $g(x)$ has no real roots and cannot be factored in $\R[x]$. Over $\C$, however, it factors as:
+    \[
+        x^2 + 1 = (x - i)(x + i) \in \C[x].
+    \]
+\end{itemize}
+\end{example}
+
+Moving from $\Q$ to $\R$, or from $\R$ to $\C$, allowed previously unfactorable polynomials to split. Interestingly, moving between $\Z$ and $\Q$ behaves quite differently. Before we can state and prove the next result, we introduce two brief definitions.
+
+\begin{definition}[Primitive Polynomial]\label{Primitive Polynomial}
+A nonconstant polynomial $f(x) = a_0 + a_1 x + \cdots + a_n x^n \in \Zx$ is called \textbf{primitive} if $\gcd(a_0, a_1, \dots, a_n) = 1$.
+\end{definition}
+
+\begin{definition}[Irreducible Polynomial]\label{Irreducible Polynomial}
+Let $R$ be a ring and let $f(x) \in R[x]$ be a nonconstant polynomial (so $\deg(f) \geq 1$). We say that $f(x)$ is \textbf{irreducible} in $R[x]$ if there do \emph{not} exist two polynomials $g(x), h(x) \in R[x]$, both of strictly smaller degree ($\deg(g) < \deg(f)$ and $\deg(h) < \deg(f)$), such that
+\[
+    f(x) = g(x)h(x).
+\]
+Otherwise, we say that $f(x)$ is \textbf{reducible} in $R[x]$.
+\end{definition}
+
+\begin{remark}
+Irreducibility is actually a much more general notion that applies to arbitrary elements of a ring (defined using non-units rather than degree). We will develop that general definition in a later chapter% TODO: add \ref{...} once written
+, and for now this degree-based definition for polynomials is all we need. (Note that for primitive polynomials in $\Zx$, the two definitions coincide; for non-primitive polynomials like $2x + 2 = 2(x + 1)$, the general ring-theoretic definition considers $2x + 2$ reducible in $\Zx$ since $2$ is not a unit in $\Zx$.)
+\end{remark}
+
+\begin{proposition}[Irreducibility in {$\Zx$} and {$\Qx$}]\label{Irreducibility in Z[x] vs. Q[x]}
+Let $f(x) \in \Zx$ be a nonconstant primitive polynomial. Then $f(x)$ is irreducible in $\Zx$ if and only if $f(x)$ is irreducible in $\Qx$.
+\end{proposition}
+
+\begin{proof}
+We prove both directions by contrapositive using Definition~\ref{Irreducible Polynomial}.
+
+$\left(\implies\right)$ Suppose $f(x)$ is reducible in $\Zx$. Then there exist polynomials $g(x), h(x) \in \Zx$, with $\deg(g) < \deg(f)$ and $\deg(h) < \deg(f)$, such that $f(x) = g(x)h(x)$. Since $\Zx \subseteq \Qx$, the same polynomials $g(x)$ and $h(x)$ lie in $\Qx$ and still satisfy $\deg(g) < \deg(f)$ and $\deg(h) < \deg(f)$. Therefore $f(x)$ is reducible in $\Qx$.
+
+$\left(\impliedby\right)$ Suppose $f(x)$ is reducible in $\Qx$. Then there exist polynomials $g(x), h(x) \in \Qx$, with $\deg(g) < \deg(f)$ and $\deg(h) < \deg(f)$, such that $f(x) = g(x)h(x)$. Clearing denominators, choose nonzero integers $a, b \in \Z$ such that $ag(x)$ and $bh(x)$ lie in $\Zx$. Factoring out the greatest common divisors of their coefficients, write $ag(x) = c_1 \tilde{g}(x)$ and $bh(x) = c_2 \tilde{h}(x)$, where $c_1, c_2 \in \Z$ are nonzero and $\tilde{g}(x), \tilde{h}(x) \in \Zx$ are primitive polynomials satisfying $\deg(\tilde{g}) = \deg(g) < \deg(f)$ and $\deg(\tilde{h}) = \deg(h) < \deg(f)$. Setting $c = c_1 c_2$, we obtain
+\[
+    ab\, f(x) = c\, \tilde{g}(x)\tilde{h}(x) \qquad \text{in } \Zx.
+\]
+
+To coninue, we need a result about the product of primitive polynomials known as Gauss' lemma.
+\begin{lemma}[Gauss's Lemma]\label{Gauss's Lemma}
+If $g(x), h(x) \in \Zx$ are primitive polynomials, then their product $g(x)h(x) \in \Zx$ is also primitive.
+\end{lemma}
+
+\begin{proof}
+Write
+\[
+    g(x) = a_0 + a_1 x + \cdots + a_m x^m \qquad \text{and} \qquad h(x) = b_0 + b_1 x + \cdots + b_n x^n,
+\]
+and let $f(x) = g(x)h(x) = \sum_{k=0}^{m+n} c_k x^k \in \Zx$. Suppose for the sake of contradiction that $f(x)$ is not primitive. Then there exists a prime number $p$ that divides every coefficient $c_k$ of $f(x)$.
+
+For any polynomial $q(x) = \sum d_i x^i \in \Zx$, let $\bar{q}(x) = \sum \bar{d}_i x^i \in \Fpx$ denote the polynomial obtained by reducing each coefficient modulo $p$ (so $\bar{d}_i = d_i \bmod p$). Since modular arithmetic preserves addition and multiplication, we have
+\[
+    \bar{f}(x) = \bar{g}(x)\bar{h}(x) \qquad \text{in } \Fpx.
+\]
+Because $g(x)$ is primitive, $p$ cannot divide every coefficient of $g(x)$. Let $r$ be the largest index such that $p \nmid a_r$; equivalently, $\bar{a}_r \neq 0$ is the leading coefficient of $\bar{g}(x) \in \Fpx$, and $\bar{a}_i = 0$ for all $i > r$. Similarly, because $h(x)$ is primitive, let $s$ be the largest index such that $p \nmid b_s$, so that $\bar{b}_s \neq 0$ is the leading coefficient of $\bar{h}(x) \in \Fpx$, and $\bar{b}_j = 0$ for all $j > s$.
+
+Now consider the coefficient $\bar{c}_{r+s}$ of $x^{r+s}$ in $\bar{f}(x) = \bar{g}(x)\bar{h}(x)$:
+\[
+    \bar{c}_{r+s} = \sum_{i+j=r+s} \bar{a}_i \bar{b}_j = \bar{a}_r \bar{b}_s,
+\]
+because for every other pair $(i, j)$ with $i + j = r + s$, either $i > r$ (so $\bar{a}_i = 0$) or $j > s$ (so $\bar{b}_j = 0$). Since $\Fp$ is a field (and thus has no zero divisors), $\bar{a}_r \neq 0$ and $\bar{b}_s \neq 0$ imply $\bar{c}_{r+s} = \bar{a}_r \bar{b}_s \neq 0$ in $\Fp$. This means $p \nmid c_{r+s}$, contradicting our assumption that $p$ divides every coefficient of $f(x)$.
+
+Hence no prime divides all coefficients of $f(x)$, so $f(x) = g(x)h(x)$ is primitive.
+\end{proof}
+By Gauss's Lemma, the product $\tilde{g}(x)\tilde{h}(x)$ is primitive. Since $f(x)$ is also primitive, the greatest common divisor of the coefficients on the left-hand side is $|ab|$, while on the right-hand side it is $|c|$. Thus $|ab| = |c|$, so $c/(ab) = \pm 1$. Dividing both sides by $ab$ yields
+\[
+    f(x) = \bigl(\pm \tilde{g}(x)\bigr)\tilde{h}(x) \qquad \text{in } \Zx.
+\]
+Because $\deg(\pm \tilde{g}) = \deg(\tilde{g}) < \deg(f)$ and $\deg(\tilde{h}) < \deg(f)$, it follows that $f(x)$ is reducible in $\Zx$.
+\end{proof}
+Moving on from reducibility, Remember that in our definition of $R[x]$, we did \emph{not} assume $R$ is commutative! Below, we present an example of such a polynomial ring.
+
+\begin{example}[A Noncommutative Polynomial Ring: {$M_2(\R)[x]$}]
+Consider polynomials whose coefficients are $2 \times 2$ real matrices, i.e., elements of $M_2(\R)[x]$. Addition and multiplication work just as in Definition~\ref{Polynomial Ring}, keeping careful track of the order of matrix multiplication. For instance, let
+\[
+    f(x) = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} + \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} x
+    \qquad \text{and} \qquad
+    g(x) = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix} x.
+\]
+Multiplying in one order gives
+\[
+    f(x)g(x) = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}\begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix} x + \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}\begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix} x^2 = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} x^2,
+\]
+whereas multiplying in the reverse order gives
+\[
+    g(x)f(x) = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} x + \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} x^2 = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix} x + \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix} x^2.
+\]
+Since $f(x)g(x) \neq g(x)f(x)$, the ring $M_2(\R)[x]$ is noncommutative.
+\end{example}
+
+Before we prove our main result connecting integral domains $R$ and $R[x]$, we record a short lemma formalizing the fact that distinct powers of the indeterminate $x$ cannot cancel one another out. (Because we have not introduced modules yet, we prove this directly from Definition~\ref{Polynomial Ring}.)
+
+\begin{lemma}[$R$-Linear Independence of $1, x, x^2, \dots, x^n$]\label{R-Linear Independence of Powers of x}
+Let $R$ be a ring, and let $n \geq 0$ be an integer. The powers $1, x, x^2, \dots, x^n$ are $R$-linearly independent in $R[x]$; that is, if $a_0, a_1, \dots, a_n \in R$ satisfy
+\[
+    a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n = 0 \qquad \text{in } R[x],
+\]
+then $a_0 = a_1 = \cdots = a_n = 0$.
+\end{lemma}
+
+\begin{proof}
+Consider the polynomial $f(x) = a_0 + a_1 x + a_2 x^2 + \cdots + a_n x^n \in R[x]$, and recall that the zero polynomial $0 \in R[x]$ is given by $0 + 0x + 0x^2 + \cdots + 0x^n$ (with all coefficients equal to $0$). By Definition~\ref{Polynomial Ring}, two polynomials in $R[x]$ are equal if and only if their coefficients agree for every power $x^i$. Since $f(x) = 0$ in $R[x]$, matching coefficients gives
+\[
+    a_0 = 0, \qquad a_1 = 0, \qquad \dots, \qquad a_n = 0.
+\]
+Thus $1, x, x^2, \dots, x^n$ are $R$-linearly independent.
+\end{proof}
+
+\begin{remark}
+This is the key difference between a \emph{formal polynomial} in $R[x]$ and a \emph{polynomial function} $R \to R$. For instance, over $\Z_2$, the polynomial $x^2 - x$ evaluates to $0$ at both $0$ and $1$, yet it is \emph{not} the zero polynomial in $\Z_2[x]$ because its coefficients of $x$ and $x^2$ are nonzero. In fact, Fermat's Theorem gives us that $x^p - x = 0\in \Fpx$ for all $x\in \Fp$ but the formal polynomial $x^p - x$ is not equal to the zero polynomial. This has very important consequences when we encounter the notion of ideals and even more when we define Galois fields.
+\end{remark}
+
+We can now prove that $R[x]$ is an integral domain precisely when $R$ is. (To keep the focus on zero divisors, we treat commutativity and unity separately in the next proposition.)
+
+\begin{proposition}[$R$ Is an Integral Domain if and only if {$R[x]$} Is]\label{R Is an Integral Domain if and only if R[x] Is}
+Let $R$ be a ring. Then $R$ is an integral domain if and only if $R[x]$ is an integral domain.
+\end{proposition}
+
+\begin{proof}
+We assume for the moment that $R$ is a commutative ring with unity (with $1 \neq 0$) if and only if $R[x]$ is (see Proposition~\ref{Commutative Ring with Unity and R[x]} below), and show that $R$ has no zero divisors if and only if $R[x]$ has no zero divisors. We prove each direction by contrapositive (via contradiction).
+
+$\left(\impliedby\right)$ Suppose $R[x]$ is an integral domain. We immediately get that $R$ must not contain any zero divisors since we identified $R$ as a subring of $R[x]$.
+
+$\left(\implies\right)$ Now suppose $R$ has no zero divisors. Assume for the sake of contradiction that $R[x]$ has zero divisors $r_1, r_2 \in R[x]$, with $\deg(r_1) = m$ and $\deg(r_2) = n$ respectively. Write
+\[
+    r_1(x) = a_0 + a_1 x + \cdots + a_m x^m \qquad \text{and} \qquad r_2(x) = b_0 + b_1 x + \cdots + b_n x^n,
+\]
+where the leading coefficients satisfy $a_m \neq 0$ and $b_n \neq 0$. Examining the product $r_1(x)r_2(x)$, the coefficient of $x^{m+n}$ is $a_m b_n$, since no pair of smaller powers of $x$ can multiply together to give $x^{m+n}$. Because $r_1 r_2 = 0$ in $R[x]$, Lemma~\ref{R-Linear Independence of Powers of x} (the $R$-linear independence of $1, x, x^2, \dots, x^{m+n}$) forces every coefficient of $r_1 r_2$ to be $0$, so in particular $a_m b_n = 0$. However, $a_m$ and $b_n$ are nonzero elements of an integral domain, so their product can never equal $0$, contradiction!
+\end{proof}
+
+To complete the picture from the proof above, we now prove the companion result on commutativity and unity.
+
+\begin{proposition}[Commutativity and Unity in $R$ vs.\ {$R[x]$}]\label{Commutative Ring with Unity and R[x]}
+Let $R$ be a ring. Then $R$ is a commutative ring with unity (with $1 \neq 0$) if and only if $R[x]$ is a commutative ring with unity (with $1 \neq 0$).
+\end{proposition}
+
+\begin{proof}
+$\left(\impliedby\right)$ Suppose $R[x]$ is a commutative ring with unity $u(x) = u_0 + u_1 x + \cdots + u_d x^d$ (with $u(x) \neq 0$).
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{Commutativity:} Identifying $R$ with the subring of constant polynomials in $R[x]$, commutativity of $R$ is immediately inherited from $R[x]$ by Proposition~\ref{Subring of a Commutative Ring}.
+    \item \textbf{Unity:} We show that $u(x)$ actually lies in $R$. For any nonzero constant polynomial $a \in R$, the identity axiom in $R[x]$ gives $u(x) \cdot a = a$ and $a \cdot u(x) = a$. Rearranging $u(x) \cdot a = a$ yields
+    \[
+        (u_0 a - a) + (u_1 a)x + \cdots + (u_d a)x^d = 0 \qquad \text{in } R[x].
+    \]
+    By Lemma~\ref{R-Linear Independence of Powers of x}, every coefficient must equal $0$, so $u_0 a = a$ and $u_i a = 0$ for all $i \geq 1$ (and similarly $a u_0 = a$). Hence $u_0 \in R$ is a multiplicative identity for $R$. Taking $a = u_0$ in $u_i a = 0$ gives $u_i = u_i u_0 = 0$ for all $i \geq 1$, so all coefficients of $x^i$ for $i \geq 1$ vanish and $u(x) = u_0 \in R$.
+    \item \textbf{Nontriviality:} The zero polynomial $0 \in R[x]$ is the constant polynomial $0 \in R$. Since $u(x) = u_0$ and $u(x) \neq 0$ in $R[x]$, it follows that $u_0 \neq 0$ in $R$.
+\end{itemize}
+
+$\left(\implies\right)$ Conversely, suppose $R$ is a commutative ring with unity $1_R$ (with $1_R \neq 0$).
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{Commutativity:} Take two arbitrary polynomials $f(x) = \sum_{i=0}^{m} a_i x^i$ and $g(x) = \sum_{j=0}^{n} b_j x^j$ in $R[x]$. By Definition~\ref{Polynomial Ring}, the $k$-th coefficient of $fg$ is $\sum_{i+j=k} a_i b_j$, while the $k$-th coefficient of $gf$ is $\sum_{i+j=k} b_j a_i$. Since $R$ is commutative, $a_i b_j = b_j a_i$ for all $i$ and $j$, so the $k$-th coefficients of $fg$ and $gf$ agree. As $k$ was arbitrary, all coefficients agree, meaning $fg = gf$. Hence $R[x]$ is a commutative ring.
+    \item \textbf{Unity:} View $1_R \in R$ as a constant polynomial in $R[x]$. For any $f(x) = \sum_{i=0}^{n} a_i x^i \in R[x]$, Definition~\ref{Polynomial Ring} gives
+    \[
+        1_R \cdot f(x) = \sum_{i=0}^{n} (1_R \cdot a_i) x^i = \sum_{i=0}^{n} a_i x^i = f(x),
+    \]
+    and similarly $f(x) \cdot 1_R = f(x)$. Thus $1_R$ satisfies the identity axioms in $R[x]$.
+    \item \textbf{Nontriviality:} Since the additive and multiplicative identities of $R[x]$ are simply the constant polynomials $0_R$ and $1_R$, the assumption $1_R \neq 0_R$ in $R$ immediately implies $1_R \neq 0_R$ in $R[x]$.
+\end{itemize}
+\end{proof}
+\clearpage
+\section{Ideals}\label{Ideals}
+
+\subsection{Cosets and Ideals}\label{Cosets and Ideals}
+
+In group theory, the key to building new groups out of old ones was the notion of a coset, which allowed us to form the quotient group $G/N$ whenever $N$ was a normal subgroup. We now adapt this idea to rings.
+
+\begin{definition}[Coset of a Subring]\label{Coset of a Subring}
+Let $R$ be a ring and let $S \subseteq R$ be a subring. For any element $a \in R$, the \textbf{coset} of $S$ determined by the \textbf{representative} $a$ is the set
+\[
+    a + S = \{a + s : s \in S\}.
+\]
+We denote the set of all such cosets by $R/S = \{a + S : a \in R\}$.
+\end{definition}
+
+Note that cosets of a ring are \textit{always} defined with respect to addition rather than multiplication. There are two fundamental reasons:
+\begin{enumerate}[label=(\arabic*), itemsep=2pt, topsep=4pt]
+    \item Under addition, $(R, +)$ is an abelian group, and $(S, +)$ is a subgroup of $(R, +)$. Because every subgroup of an abelian group is automatically normal, additive cosets behave effortlessly: they partition $R$, left and right cosets coincide ($a + S = S + a$), and coset addition $(a + S) + (b + S) = (a + b) + S$ is immediately well-defined.
+    \item Under multiplication, $(R, \cdot)$ is \emph{not} a group in general so trying to form ``multiplicative cosets'' $aS$ fails to partition $R$ into equivalence classes and cannot give a well-defined quotient structure.
+\end{enumerate}
+
+Since we want $R/S$ to be a \emph{ring} (and not merely an abelian group under addition), we also need a natural multiplication on $R/S$. The intuitive candidate is
+\[
+    (a + S)(b + S) = ab + S.
+\]
+Let us check what properties $S$ must satisfy for this multiplication to be well-defined. Take two cosets, each with two representatives:
+\[
+    a + S = a' + S \qquad \text{and} \qquad b + S = b' + S.
+\]
+Then, by the coset equality criterion, we can write $a' = a + s_1$ and $b' = b + s_2$ for some $s_1, s_2 \in S$. Multiplying these two representatives gives
+\begin{align*}
+    a'b' &= (a + s_1)(b + s_2)\\
+        &= ab + a s_2 + s_1 b + s_1 s_2\\
+     \implies a'b' -ab   &= a s_2 + s_1 b + s_1 s_2
+\end{align*}
+For $a'b' + S = ab + S$ to hold, we need $a'b' - ab \in S$, i.e.,
+\[
+    a s_2 + s_1 b + s_1 s_2 \in S
+\]
+for all $a, b \in R$ and all $s_1, s_2 \in S$. Since $S$ is a subring, $s_1 s_2$ is already in $S$. In particular:
+\begin{itemize}[itemsep=2pt, topsep=4pt]
+    \item Setting $s_1 = 0$ shows we need $a s_2 \in S$ for all $a \in R$ and $s_2 \in S$.
+    \item Setting $s_2 = 0$ shows we need $s_1 b \in S$ for all $b \in R$ and $s_1 \in S$.
+\end{itemize}
+Notably, if $S$ \textit{absorbs} multiplication from $R$ on both the left ($rs \in S$) and the right ($sr \in S$) for all $r \in R$ and $s \in S$, then all three terms $a s_2$, $s_1 b$, and $s_1 s_2$ lie in $S$, so their sum lies in $S$ as well, making this candidate of coset multiplication completely well-defined! This absorption property motivates the central definition of this section.
+
+\begin{definition}[Ideal]\label{Ideal}
+Let $R$ be a ring and let $I \subseteq R$ be a nonempty subset such that $(I, +)$ is a subgroup of $(R, +)$.
+\begin{itemize}[itemsep=2pt, topsep=4pt]
+    \item $I$ is a \textbf{left ideal} of $R$ if $ra \in I$ for all $r \in R$ and $a \in I$.
+    \item $I$ is a \textbf{right ideal} of $R$ if $ar \in I$ for all $r \in R$ and $a \in I$.
+    \item $I$ is a \textbf{two-sided ideal} (or simply an \textbf{ideal}) of $R$ if it is both a left ideal and a right ideal; that is, $ra \in I$ and $ar \in I$ for all $r \in R$ and $a \in I$.
+\end{itemize}
+\end{definition}
+
+Note that in a commutative ring, the notions of left, right, and two-sided ideals all coincide. Moreover, because the absorption property holds for all $r \in R$ (and hence in particular for all $r \in I$), every ideal is automatically closed under multiplication and is therefore a subring of $R$ by Proposition~\ref{Subring Test}.
+
+\begin{remark}
+Ideals play the exact same role in ring theory that normal subgroups play in group theory. For groups, we can form a quotient group $G/N$ precisely when $N$ is a normal subgroup ($gng^{-1} \in N$), because that is the exact condition guaranteeing coset multiplication is well-defined. For rings, $(I, +)$ is already normal in the abelian group $(R, +)$, and the absorption condition ($ra, ar \in I$) is the exact extra requirement guaranteeing that multiplication on $R/I$ is well-defined.
+\end{remark}
+
+In a commutative ring $R$ with unity, a very common way to construct an ideal is to take all finite $R$-linear combinations of a chosen set of elements $a_1, \dots, a_k \in R$. This is called the \textbf{ideal generated by $a_1, \dots, a_k$}, denoted
+\[
+    \langle a_1, \dots, a_k\rangle = \{r_1 a_1 + r_2 a_2 + \cdots + r_k a_k : r_1, \dots, r_k \in R\}.
+\]
+
+\begin{example}[Examples of Ideals]
+\leavevmode
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{Trivial ideals:} In any ring $R$, both $\{0\}$ and $R$ itself are two-sided ideals.
+    \item \textbf{Multiples of $n$ in $\Z$:} For any integer $n$, the subring $n\Z = (n) = \{nk : k \in \Z\}$ is an ideal of $\Z$, since for any $r \in \Z$ and $nk \in n\Z$, we have $r(nk) = n(rk) \in n\Z$.
+    \item \textbf{The ideal $\langle x\rangle$ in $R[x]$:} For any commutative ring $R$ with unity, let
+    \[
+        \langle x\rangle = \{x f(x) : f(x) \in R[x]\}.
+    \]
+    This is precisely the set of all polynomials in $R[x]$ with constant term $0$. Clearly the difference of two such polynomials still has constant term $0$, and multiplying by \emph{any} polynomial $r(x) \in R[x]$ yields $r(x)\bigl(x f(x)\bigr) = x\bigl(r(x)f(x)\bigr) \in (x)$.
+    \item \textbf{The ideal $\langle x^2 + 1\rangle$ in $\R[x]$:} This is the set of all real polynomial multiples of $x^2 + 1$,
+    \[
+        \langle x^2 + 1\rangle = \{(x^2 + 1)f(x) : f(x) \in \R[x]\}.
+    \]
+    Again, it absorbs multiplication from any polynomial in $\R[x]$.
+    \item \textbf{The ideal $\langle x, 2\rangle$ in $\Zx$:} Consider
+    \[
+        \langle x, 2\rangle = \{x f(x) + 2 g(x) : f(x), g(x) \in \Zx\}.
+    \]
+    This is precisely the set of all polynomials in $\Zx$ whose constant term is even: any $x f(x) + 2 g(x)$ has constant term $2g(0)$ (which is even), and conversely any polynomial $p(x) = 2k + a_1 x + \cdots + a_n x^n$ with even constant term equals $x(a_1 + \cdots + a_n x^{n-1}) + 2k \in (x, 2)$.
+\end{itemize}
+\end{example}
+
+\subsection{Ideal Arithmetic}\label{Ideal Arithmetic}
+
+Before moving on to quotient rings, it is worth noticing that we can combine existing ideals of a ring $R$ to build new ones. Just as we add, intersect, and multiply numbers or subgroups, we can define natural arithmetic operations directly on ideals---though we have to be careful about which set-theoretic constructions actually preserve the ideal structure!
+
+\begin{definition}[Sum, Intersection, and Product of Ideals]\label{Sum, Intersection, and Product of Ideals}
+Let $R$ be a ring and let $I, J \subseteq R$ be ideals of $R$. We define:
+\begin{enumerate}[label=(\arabic*), itemsep=4pt, topsep=4pt]
+    \item The \textbf{sum} of $I$ and $J$:
+    \[
+        I + J = \{a + b : a \in I,\; b \in J\}.
+    \]
+    \item The \textbf{intersection} of $I$ and $J$:
+    \[
+        I \cap J = \{x \in R : x \in I \text{ and } x \in J\}.
+    \]
+    \item The \textbf{product} of $I$ and $J$:
+    \[
+        IJ = \left\{\sum_{k=1}^{n} a_k b_k : n \in \N,\; a_k \in I,\; b_k \in J\right\},
+    \]
+    that is, the set of all \emph{finite sums} of products of an element from $I$ with an element from $J$.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}
+Notice why $IJ$ must be defined using \emph{finite sums} of products rather than simply $\{ab : a \in I, b \in J\}$: the set of single products is not closed under addition in general! We will verify this explicitly in Example~\ref{Illegal Ideal Arithmetic} below.
+\end{remark}
+
+\begin{proposition}[Closure Under Ideal Arithmetic]\label{Closure Under Ideal Arithmetic}
+Let $R$ be a ring, and let $I$ and $J$ be two-sided ideals of $R$. Then $I + J$, $I \cap J$, and $IJ$ are all two-sided ideals of $R$. Moreover, we always have the chain of inclusions
+\[
+    IJ \subseteq I \cap J \subseteq I, J \subseteq I + J.
+\]
+\end{proposition}
+
+\begin{proof}
+For each set, we verify the one-step additive subgroup test (nonemptiness and closure under subtraction) together with left and right absorption by arbitrary elements $r \in R$.
+\begin{enumerate}[label=(\arabic*), itemsep=6pt, topsep=4pt]
+    \item \textbf{$I + J$ is an ideal:} Since $0 \in I$ and $0 \in J$, we have $0 = 0 + 0 \in I + J$, so $I + J$ is nonempty. Now let $x, y \in I + J$, and write $x = a_1 + b_1$ and $y = a_2 + b_2$ with $a_1, a_2 \in I$ and $b_1, b_2 \in J$. Because $(R, +)$ is abelian, we can regroup their difference as
+    \[
+        x - y = (a_1 + b_1) - (a_2 + b_2) = (a_1 - a_2) + (b_1 - b_2).
+    \]
+    Since $I$ and $J$ are additive subgroups, $a_1 - a_2 \in I$ and $b_1 - b_2 \in J$, so $x - y \in I + J$. Next, for any $r \in R$, distributivity gives
+    \[
+        rx = r(a_1 + b_1) = ra_1 + rb_1 \qquad \text{and} \qquad xr = (a_1 + b_1)r = a_1 r + b_1 r.
+    \]
+    Because $I$ and $J$ are two-sided ideals, $ra_1, a_1 r \in I$ and $rb_1, b_1 r \in J$, whence $rx \in I + J$ and $xr \in I + J$. Notice also that $a = a + 0 \in I + J$ for every $a \in I$ (and similarly for $J$), so $I, J \subseteq I + J$; in fact, $I + J$ is the \emph{smallest} ideal containing both $I$ and $J$.
+
+    \item \textbf{$I \cap J$ is an ideal:} Since $0$ lies in both $I$ and $J$, we have $0 \in I \cap J$, so $I \cap J$ is nonempty. Let $x, y \in I \cap J$. Then $x, y \in I$ implies $x - y \in I$ (as $I$ is an additive subgroup), and $x, y \in J$ implies $x - y \in J$ (as $J$ is an additive subgroup); thus $x - y \in I \cap J$. Likewise, for any $r \in R$, since $x \in I$ and $I$ is a two-sided ideal, we have $rx, xr \in I$; and since $x \in J$ and $J$ is a two-sided ideal, we have $rx, xr \in J$. Hence $rx, xr \in I \cap J$. Clearly $I \cap J \subseteq I, J$.
+
+    \item \textbf{$IJ$ is an ideal:} Taking $n = 1$ with $0 \in I$ and $0 \in J$ gives $0 = 0 \cdot 0 \in IJ$, so $IJ$ is nonempty. Now let $x, y \in IJ$, and write
+    \[
+        x = \sum_{k=1}^{m} a_k b_k \qquad \text{and} \qquad y = \sum_{\ell=1}^{n} c_\ell d_\ell,
+    \]
+    where $a_k, c_\ell \in I$ and $b_k, d_\ell \in J$. Using Proposition~\ref{Basic Properties of Multiplication}, we have $-(c_\ell d_\ell) = (-c_\ell) d_\ell$, where $-c_\ell \in I$ because $(I, +)$ is a subgroup. Therefore
+    \[
+        x - y = \sum_{k=1}^{m} a_k b_k + \sum_{\ell=1}^{n} (-c_\ell) d_\ell
+    \]
+    is again a finite sum of products of elements from $I$ and $J$, so $x - y \in IJ$. Next, for any $r \in R$, distributivity and associativity give
+    \[
+        rx = r \left(\sum_{k=1}^{m} a_k b_k\right) = \sum_{k=1}^{m} (ra_k) b_k \qquad \text{and} \qquad xr = \left(\sum_{k=1}^{m} a_k b_k\right) r = \sum_{k=1}^{m} a_k (b_k r).
+    \]
+    In the first sum, $ra_k \in I$ (since $I$ is a left ideal) while $b_k \in J$, so $rx \in IJ$. In the second sum, $a_k \in I$ while $b_k r \in J$ (since $J$ is a right ideal), so $xr \in IJ$.
+
+    Finally, to see that $IJ \subseteq I \cap J$, observe that for each term $a_k b_k$, right absorption of $I$ gives $a_k b_k \in I$ (viewing $b_k \in R$), while left absorption of $J$ gives $a_k b_k \in J$ (viewing $a_k \in R$). Because $I$ and $J$ are closed under addition, every finite sum $\sum_{k=1}^{m} a_k b_k$ lies in both $I$ and $J$, so $IJ \subseteq I \cap J$.
+\end{enumerate}
+\end{proof}
+
+\begin{remark}
+Even if $I$ and $J$ are only assumed to be left (respectively, right) ideals, the exact same arguments show that $I + J$ and $I \cap J$ remain left (respectively, right) ideals. Notice how clean the proof for $IJ$ was: left absorption of $IJ$ relied \emph{only} on $I$ being a left ideal, while right absorption relied \emph{only} on $J$ being a right ideal!
+\end{remark}
+
+\begin{example}[Ideal Arithmetic in {$\Z$} and {$\Zx$}]
+\leavevmode
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{In the integers $\Z$:} Take $I = 4\Z$ and $J = 6\Z$. Let us compute all three operations:
+    \begin{itemize}[itemsep=2pt, topsep=2pt]
+        \item \emph{Sum:} $4\Z + 6\Z = \{4x + 6y : x, y \in \Z\} = 2\Z$. Indeed, every integer of the form $4x + 6y = 2(2x + 3y)$ is even, so $4\Z + 6\Z \subseteq 2\Z$; conversely, B\'ezout's identity gives $2 = 6(1) + 4(-1) \in 4\Z + 6\Z$, so every multiple $2k = 4(-k) + 6(k)$ lies in $4\Z + 6\Z$. More generally, $m\Z + n\Z = \gcd(m, n)\Z$.
+        \item \emph{Intersection:} $4\Z \cap 6\Z = 12\Z$, because an integer lies in both $4\Z$ and $6\Z$ if and only if it is a common multiple of $4$ and $6$, i.e., a multiple of $\operatorname{lcm}(4, 6) = 12$. More generally, $m\Z \cap n\Z = \operatorname{lcm}(m, n)\Z$.
+        \item \emph{Product:} $(4\Z)(6\Z) = 24\Z$, since any product $(4x)(6y) = 24(xy)$ is a multiple of $24$ (and hence so is any finite sum of such products), while conversely any $24k = (4 \cdot 1)(6k)$ lies in $(4\Z)(6\Z)$. More generally, $(m\Z)(n\Z) = (mn)\Z$. Notice that $24\Z \subsetneq 12\Z$, showing that the inclusion $IJ \subseteq I \cap J$ can be strict! (They coincide in $\Z$ precisely when $\gcd(m, n) = 1$.)
+    \end{itemize}
+
+    \item \textbf{In the polynomial ring $\Zx$:} Let $I = \langle x\rangle$ (polynomials with constant term $0$) and $J = \langle 2\rangle$ (polynomials with all coefficients even).
+    \begin{itemize}[itemsep=2pt, topsep=2pt]
+        \item \emph{Sum:} $I + J = \{x f(x) + 2 g(x) : f(x), g(x) \in \Zx\} = \langle x, 2\rangle$, the ideal of polynomials with even constant term from our earlier example.
+        \item \emph{Product and Intersection:} Here $IJ = \langle 2x\rangle$, the set of polynomials with constant term $0$ and all higher coefficients even. In this case, $I \cap J = \langle 2x\rangle$ as well: if $p(x) \in \langle x\rangle \cap \langle 2\rangle$, then its constant term is $0$ (since $p \in \langle x\rangle$) and every coefficient is even (since $p \in \langle 2\rangle$), so we can factor out $2x$ to write $p(x) = 2x\, q(x) \in \langle 2x\rangle$.
+    \end{itemize}
+\end{itemize}
+\end{example}
+
+Now that we know which operations \emph{do} produce ideals, it is equally instructive to examine the tempting ``illegal'' operations that fail to preserve the ideal axioms.
+
+\begin{example}[``Illegal'' Ideal Arithmetic]\label{Illegal Ideal Arithmetic}
+Let $R$ be a ring and $I, J$ be ideals of $R$. The following natural-looking constructions are \emph{not} ideals in general:
+\begin{itemize}[itemsep=6pt, topsep=4pt]
+    \item \textbf{Set union $I \cup J$:} Just as the union of two subgroups is rarely a subgroup, the union of two ideals almost always fails to be closed under addition! Take $I = 2\Z$ and $J = 3\Z$ in $\Z$. Clearly $2 \in 2\Z \subseteq 2\Z \cup 3\Z$ and $3 \in 3\Z \subseteq 2\Z \cup 3\Z$, yet their sum
+    \[
+        2 + 3 = 5 \notin 2\Z \cup 3\Z
+    \]
+    is neither a multiple of $2$ nor a multiple of $3$. (In fact, $I \cup J$ is an ideal if and only if one of $I, J$ is already contained in the other: if $I \not\subseteq J$ and $J \not\subseteq I$, picking $a \in I \setminus J$ and $b \in J \setminus I$ forces $a + b \notin I \cup J$, for if $a + b \in I$ then $b = (a + b) - a \in I$, a contradiction, and symmetrically $a + b \notin J$.) This failure is the exact reason we use the sum $I + J$ instead of $I \cup J$ as the smallest ideal containing both $I$ and $J$.
+
+    \item \textbf{Set difference $I \setminus J$ (and complement $R \setminus I$):} Every ideal must contain the additive identity $0$, because $(I, +)$ is a subgroup of $(R, +)$. Since $0 \in J$, removing $J$ immediately deletes $0$, so $0 \notin I \setminus J$ and $I \setminus J$ can \emph{never} be an ideal! Even if one tries to patch this by putting $0$ back in, $(I \setminus J) \cup \{0\}$ still fails both closure under addition and absorption: for $I = 2\Z$ and $J = 4\Z$ in $\Z$, we have $2 \in (2\Z \setminus 4\Z) \cup \{0\}$, yet $2 + 2 = 4 \notin (2\Z \setminus 4\Z) \cup \{0\}$ and absorbing multiplication by $2 \in \Z$ gives $2 \cdot 2 = 4 \notin (2\Z \setminus 4\Z) \cup \{0\}$.
+
+    \item \textbf{Naive elementwise products $\{ab : a \in I,\; b \in J\}$:} Why did Definition~\ref{Sum, Intersection, and Product of Ideals} force us to take \emph{finite sums} of products for $IJ$? Consider the ideal $I = J = \langle x, 2\rangle$ in $\Zx$, and look at the naive product set $P = \{fg : f, g \in \langle x, 2\rangle\}$. Notice that $x, 2 \in \langle x, 2\rangle$, so both
+    \[
+        x^2 = x \cdot x \in P \qquad \text{and} \qquad 4 = 2 \cdot 2 \in P.
+    \]
+    However, their sum $x^2 + 4$ does \emph{not} lie in $P$! Indeed, by unique factorization of polynomials (or simply checking degrees and roots), the only way to factor $x^2 + 4 = f(x)g(x)$ in $\Zx$ is for one factor to be a constant $\pm 1, \pm 2, \pm 4$ and the other to be the matching quadratic, since $x^2 + 4$ has no real (let alone integer) linear factors. In any constant-times-quadratic factorization:
+    \begin{itemize}[itemsep=2pt, topsep=2pt]
+        \item If $f(x) = \pm 1$, then $f(0) = \pm 1$ is odd, so $f \notin \langle x, 2\rangle$.
+        \item If $f(x) = \pm 2$ or $\pm 4$, then $2$ divides $f(x)$, which would force $2$ to divide the leading coefficient $1$ of $x^2 + 4 = f(x)g(x)$, impossible!
+    \end{itemize}
+    Thus $x^2 + 4$ cannot be written as a single product $f(x)g(x)$ with $f, g \in \langle x, 2\rangle$, proving that $P$ is not closed under addition and hence is not an ideal.
+
+    \item \textbf{Naive elementwise quotients $\{a/b : a \in I,\; b \in J \setminus \{0\}\}$:} Even inside a field (or passing to $\Q$ for ideals of $\Z$), dividing elements of $I$ by nonzero elements of $J$ breaks everything at once: in a general ring division does not even exist (due to non-units and zero divisors), and even in $\Z \subseteq \Q$, dividing elements of $4\Z$ by nonzero elements of $6\Z$ produces fractions like $4/6 = 2/3 \notin \Z$ that leave the ring entirely! (Later in commutative algebra, there \emph{is} a well-defined notion of an ``ideal quotient'' or ``colon ideal'' $(I : J) = \{r \in R : rJ \subseteq I\}$, which avoids illegal division by turning it into a multiplication condition inside $R$.)
+\end{itemize}
+\end{example}
+
+\subsection{Quotient Rings}\label{Quotient Rings}
+
+We are now ready to formally define the ring formed by the additive cosets of a two-sided ideal.
+
+\begin{definition}[Quotient Ring]\label{Quotient Ring}
+Let $R$ be a ring and let $I$ be a (two-sided) ideal of $R$. The \textbf{quotient ring} of $R$ by $I$, denoted $R/I$ (read as $R$ mod $I$), is the set of all additive cosets
+\[
+    R/I = \{a + I : a \in R\},
+\]
+equipped with the operations
+\[
+    (a + I) + (b + I) = (a + b) + I \qquad \text{and} \qquad (a + I)(b + I) = ab + I.
+\]
+\end{definition}
+
+As we saw in the previous subsection, both operations are well-defined precisely because $I$ is a two-sided ideal. The ring axioms follow directly from those of $R$: the additive identity is $0 + I = I$, the additive inverse of $a + I$ is $(-a) + I$, and if $R$ is commutative or has unity $1$, then $R/I$ inherits commutativity and unity $1 + I$.
+
+\begin{example}[The Quotient Ring {$\Zx/(x - 3, 2)$}]
+Let $I = (x - 3, 2) = \{f(x)(x - 3) + 2g(x) : f(x), g(x) \in \Zx\} \subseteq \Zx$. Let us determine the elements of the quotient ring $\Zx/I$.
+
+Because both generators $x - 3$ and $2$ belong to $I$, they represent the zero coset $0 + I$ in $\Zx/I$:
+\[
+    (x - 3) + I = 0 + I \implies x + I = 3 + I,
+\]
+and
+\[
+    2 + I = 0 + I.
+\]
+Combining these two relations gives
+\[
+    x + I = 3 + I = (2 + 1) + I = (2 + I) + (1 + I) = 1 + I.
+\]
+Now take an arbitrary polynomial $p(x) = a_0 + a_1 x + \cdots + a_n x^n \in \Zx$. Since $x^k + I = (x + I)^k = (1 + I)^k = 1 + I$ for every $k \geq 0$, we can simplify its coset in $\Zx/I$ to
+\[
+    p(x) + I = (a_0 + a_1 + \cdots + a_n) + I = p(1) + I.
+\]
+Moreover, since $2 + I = 0 + I$, we can reduce the integer $p(1)$ modulo $2$. Thus every coset in $\Zx/I$ is equal to either $0 + I$ (if $p(1)$ is even) or $1 + I$ (if $p(1)$ is odd).
+
+Finally, we check that these two cosets are actually distinct, i.e., that $1 \notin I$. Suppose for contradiction that $1 \in I$, so
+\[
+    1 = f(x)(x - 3) + 2g(x)
+\]
+for some $f(x), g(x) \in \Zx$. Evaluating both sides at $x = 3$ yields $1 = 0 + 2g(3) = 2g(3)$, which is impossible since $g(3) \in \Z$ and $2$ does not divide $1$.
+
+Therefore,
+\[
+    \Zx/(x - 3, 2) = \{0 + I,\; 1 + I\}
+\]
+is a ring with exactly $2$ elements (behaving identically to $\Z_2 = \Fp$ with $p = 2$).
+\end{example}
+
+\subsection{Principal Ideals and Principal Ideal Domains}\label{Principal Ideals and Principal Ideal Domains}
+
+Among all ideals we can construct, the simplest and most natural are those generated by a \emph{single} element. Just as cyclic subgroups $\langle g\rangle$ are the fundamental single-generator building blocks in group theory, \emph{principal ideals} are the single-generator building blocks of ring theory. Because the concrete formula for a single-generator ideal depends heavily on whether our ring is commutative and has a multiplicative identity, we give the intuitive commutative-with-unity definition first before stating the completely general version.
+
+\begin{definition}[Principal Ideal in a Commutative Ring with Unity]\label{Principal Ideal in a Commutative Ring with Unity}
+Let $R$ be a commutative ring with unity, and let $a \in R$. The \textbf{principal ideal generated by $a$}, denoted $\langle a\rangle$ (or $(a)$), is the set of all $R$-multiples of $a$:
+\[
+    \langle a\rangle = aR = Ra = \{ra : r \in R\}.
+\]
+Equivalently, an ideal $I \subseteq R$ is called a \textbf{principal ideal} if $I = \langle a\rangle$ for some element $a \in R$.
+\end{definition}
+
+It is quick to check why this definition works effortlessly here:
+\begin{itemize}[itemsep=2pt, topsep=4pt]
+    \item It contains $a$.
+    \item It is an additive subgroup.
+    \item It is a two-sided ideal.
+\end{itemize}
+
+What goes wrong if we drop unity or commutativity? Two subtle obstacles immediately appear!
+\begin{enumerate}[label=(\arabic*), itemsep=2pt, topsep=4pt]
+    \item \textbf{Without unity, $a$ might not be a multiple of $a$!} Consider the ring $R = 2\Z$ (the even integers, which is commutative but has no unity) and the element $a = 2 \in 2\Z$. The set of $R$-multiples of $2$ is
+    \[
+        (2\Z) \cdot 2 = \{2k \cdot 2 : k \in \Z\} = 4\Z,
+    \]
+    which does \emph{not} even contain $2$ itself! To ensure $a$ belongs to the ideal it generates (and that the ideal is an additive subgroup containing $a, a + a, -a, \dots$), we must explicitly allow integer multiples $na$ ($\Z$-multiples via repeated addition).
+    \item \textbf{Without commutativity, left and right multiples do not match!} In a noncommutative ring like $M_2(\R)$, an expression $ra$ only absorbs multiplication on the left, while $as$ only absorbs on the right. Even worse, a single sandwich term $ras$ is still not closed under addition: $r_1 a s_1 + r_2 a s_2$ cannot in general be collapsed into a single $ras$! Thus, a two-sided principal ideal must allow \emph{finite sums} of two-sided multiples $\sum r_i a s_i$.
+\end{enumerate}
+
+Accounting for both obstacles leads directly to the general definition of the smallest left, right, or two-sided ideal containing $a$. These complicatons motivate the following definition of a principal ideal for a general ring.
+
+\begin{definition}[Principal Ideal]\label{Principal Ideal}
+Let $R$ be an arbitrary ring (not necessarily commutative and not necessarily with unity), and let $a \in R$. Recall that for $n \in \Z$, $na$ denotes repeated addition of $a$ (or $-a$ if $n < 0$, and $0$ if $n = 0$).
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item The \textbf{principal left ideal} generated by $a$ is the smallest left ideal of $R$ containing $a$:
+    \[
+        \langle a\rangle_L = Ra + \Z a = \{ra + na : r \in R,\; n \in \Z\}.
+    \]
+    \item The \textbf{principal right ideal} generated by $a$ is the smallest right ideal of $R$ containing $a$:
+    \[
+        \langle a\rangle_R = aR + \Z a = \{ar + na : r \in R,\; n \in \Z\}.
+    \]
+    \item The \textbf{principal (two-sided) ideal} generated by $a$ is the smallest two-sided ideal of $R$ containing $a$:
+    \[
+        \langle a\rangle = RaR + Ra + aR + \Z a = \left\{\sum_{i=1}^{m} r_i a s_i + ra + as + na : m \in \N \cup \{0\},\; r_i, s_i, r, s \in R,\; n \in \Z\right\}.
+    \]
+\end{itemize}
+\end{definition}
+
+\begin{remark}[Reconciling the Two Definitions]
+Notice how Definition~\ref{Principal Ideal} collapses step-by-step back to Definition~\ref{Principal Ideal in a Commutative Ring with Unity} as we restore our extra hypotheses:
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+    \item If $R$ \textbf{has unity $1$}, then every term $na = (n \cdot 1)a \cdot 1$, $ra = r a \cdot 1$, and $as = 1 \cdot a s$ can already be written in the form $r_i a s_i$! Thus the extra $+ Ra + aR + \Z a$ terms become completely redundant: $\langle a\rangle_L = Ra$, $\langle a\rangle_R = aR$, and $\langle a\rangle = RaR = \bigl\{\sum_{i=1}^m r_i a s_i : r_i, s_i \in R\bigr\}$.
+    \item If $R$ is \textbf{commutative} (even without unity), then $r_i a s_i = (r_i s_i)a \in Ra$ and $as = sa \in Ra$, so everything collapses to $\langle a\rangle = Ra + \Z a = \{ra + na : r \in R, n \in \Z\}$. For our earlier example $a = 2$ in $R = 2\Z$, this gives $4\Z + 2\Z = 2\Z$, which now properly contains $2$!
+    \item If $R$ is \textbf{both commutative and unital}, both simplifications happen at once, recovering $\langle a\rangle = Ra = \{ra : r \in R\}$.
+\end{itemize}
+\end{remark}
+
+\begin{remark}[Analogies with Group Actions, Orbits, and Normal Closures]
+If the progression from $\{ra\}$ to $\sum r_i a s_i$ feels familiar, that is because it mirrors fundamental constructions from group theory!
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{Orbits of a multiplicative action:} When $R$ is a ring with unity, the multiplicative monoid $(R, \cdot)$ acts on the set $R$ itself by left multiplication ($r \cdot x = rx$). Under this action, the \textbf{orbit} of an element $a \in R$ is literally the set
+    \[
+        \operatorname{Orb}_R(a) = \{r \cdot a : r \in R\} = Ra!
+    \]
+    In a commutative ring with unity, a principal ideal $\langle a\rangle = Ra$ is \emph{precisely} the orbit of $a$ under multiplication by $R$! Even better, because $R$ distributes over addition, this single orbit $Ra$ is automatically closed under addition and subtraction ($r_1 a - r_2 a = (r_1 - r_2)a$), so the orbit itself is already an additive subgroup without taking any further span. (Compare this to the \textbf{orbit of $a$ under the unit group $R^\times$}, namely $\{ua : u \in R^\times\}$: since units are invertible, two elements $a$ and $b$ lie in the same $R^\times$-orbit---called \emph{associates}---if and only if they generate the \emph{exact same} principal ideal $\langle a\rangle = \langle b\rangle$!)
+    \item \textbf{Cyclic subgroups vs.\ normal closures:} In an abelian group $(G, +)$, the subgroup generated by $a$ is simply the cyclic subgroup $\langle a\rangle = \{na : n \in \Z\}$, and it is automatically normal. In a \emph{non-abelian} group $G$, however, the cyclic subgroup $\langle g\rangle$ is usually \emph{not} normal! To build the smallest \emph{normal} subgroup containing $g$---called the \textbf{normal closure} of $g$---we first take its \textbf{conjugacy class} $\operatorname{Cl}(g) = \{x g x^{-1} : x \in G\}$ (the orbit of $g$ under the conjugation action of $G$), and because a single conjugacy class is not closed under the group operation, we must take all \emph{finite products} of conjugates and their inverses:
+    \[
+        \langle\langle g\rangle\rangle = \left\{\prod_{i=1}^{m} x_i g^{\pm 1} x_i^{-1} : m \geq 0,\; x_i \in G\right\}.
+    \]
+    Look at how exact the dictionary to Definition~\ref{Principal Ideal} is! For a unital noncommutative ring $R$, the two-sided multiplication orbit $\{ras : r, s \in R\}$ is the ring-theoretic analogue of the conjugacy orbit $\{xgx^{-1}\}$, and because that orbit alone is not closed under the additive group operation $+$, we take the additive subgroup it generates---all \emph{finite sums} $\sum_{i=1}^{m} r_i a s_i$---to obtain the two-sided principal ideal $\langle a\rangle = RaR$, the exact ring-theoretic analogue of normal closure!
+\end{itemize}
+\end{remark}
+
+\begin{example}[Classical Examples and Non-Examples of Principal Ideals]
+\leavevmode
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{Trivial ideals:} In any ring $R$ with unity $1$, the zero ideal $\{0\} = \langle 0\rangle$ and the whole ring $R = \langle 1\rangle$ (or more generally $\langle u\rangle$ for any unit $u \in R^\times$) are principal ideals.
+    \item \textbf{Multiples of $n$ in $\Z$:} Every ideal $n\Z = \{nk : k \in \Z\} = \langle n\rangle$ in $\Z$ is a principal ideal generated by $n$ (or equally well by $-n$, since $-1 \in \Z^\times$).
+    \item \textbf{Polynomial multiples in $R[x]$:} In $\R[x]$, the ideal $\langle x^2 + 1\rangle = \{(x^2 + 1)f(x) : f(x) \in \R[x]\}$ is principal. Likewise, $\langle x\rangle \subseteq R[x]$ (polynomials with zero constant term) is principal.
+    \item \textbf{A non-principal ideal in $\Zx$:} Consider the ideal $I = \langle x, 2\rangle \subseteq \Zx$ of polynomials with even constant term. We claim $I$ is \emph{not} principal! Suppose for the sake of contradiction that $\langle x, 2\rangle = \langle d(x)\rangle$ for some single polynomial $d(x) \in \Zx$. Since $2 \in \langle d(x)\rangle$, we have $2 = d(x)q(x)$ for some $q(x) \in \Zx$. Comparing degrees in the integral domain $\Zx$ gives $\deg(d) + \deg(q) = \deg(2) = 0$, so $d(x)$ must be a constant integer dividing $2$, meaning $d(x) \in \{\pm 1, \pm 2\}$:
+    \begin{itemize}[itemsep=2pt, topsep=2pt]
+        \item If $d(x) = \pm 1$, then $\langle d(x)\rangle = \Zx$, contradicting $1 \notin \langle x, 2\rangle$ (as $1$ has odd constant term).
+        \item If $d(x) = \pm 2$, then every polynomial in $\langle d(x)\rangle = \langle 2\rangle$ has \emph{all} coefficients even, contradicting $x \in \langle x, 2\rangle$ (whose coefficient of $x$ is $1$).
+    \end{itemize}
+    Thus no single generator can produce $\langle x, 2\rangle$, so $\langle x, 2\rangle$ is a non-principal ideal!
+    \item \textbf{Noncommutative behaviour in $M_2(\R)$:} Let $E_{11} = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} \in M_2(\R)$. Computing its left, right, and two-sided principal ideals reveals three completely different sets:
+    \begin{itemize}[itemsep=2pt, topsep=2pt]
+        \item The principal \emph{left} ideal $\langle E_{11}\rangle_L = M_2(\R) E_{11} = \left\{\begin{pmatrix} a & 0 \\ c & 0 \end{pmatrix} : a, c \in \R\right\}$ consists of matrices whose second column is zero.
+        \item The principal \emph{right} ideal $\langle E_{11}\rangle_R = E_{11} M_2(\R) = \left\{\begin{pmatrix} a & b \\ 0 & 0 \end{pmatrix} : a, b \in \R\right\}$ consists of matrices whose second row is zero.
+        \item The principal \emph{two-sided} ideal $\langle E_{11}\rangle = M_2(\R) E_{11} M_2(\R)$ is the \emph{entire} matrix ring $M_2(\R)$! Indeed, letting $E_{21} = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$ and $E_{12} = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, we can recover the identity matrix as a sum of two sandwich terms:
+        \[
+            I_2 = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} + \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix} = I_2 E_{11} I_2 + E_{21} E_{11} E_{12} \in \langle E_{11}\rangle,
+        \]
+        and once $I_2 \in \langle E_{11}\rangle$, absorbing any $A \in M_2(\R)$ gives $A = A I_2 \in \langle E_{11}\rangle$! (Notice also that $I_2$ has rank $2$, whereas every single sandwich product $R E_{11} S$ has rank at most $\operatorname{rank}(E_{11}) = 1$---a concrete demonstration of why finite \emph{sums} $\sum r_i a s_i$ are indispensable in Definition~\ref{Principal Ideal}!)
+    \end{itemize}
+\end{itemize}
+\end{example}
+
+In $\Zx$, we just saw an ideal $\langle x, 2\rangle$ that genuinely required two generators and could not be compressed down to one. By contrast, in rings like $\Z$, \emph{every} ideal can be generated by a single element! Integral domains with this remarkably clean property form one of the most important classes of rings in abstract algebra.
+
+\begin{definition}[Principal Ideal Domain]\label{Principal Ideal Domain}
+An integral domain $R$ is called a \textbf{principal ideal domain} (abbreviated \textbf{PID}) if every ideal $I \subseteq R$ is a principal ideal; that is, for every ideal $I$ of $R$, there exists an element $a \in R$ such that $I = \langle a\rangle$.
+\end{definition}
+
+Let us verify the classical families of PIDs---and see how the Division Algorithm is the secret engine powering almost all of them!
+
+\begin{proposition}[{$\Z$} Is a Principal Ideal Domain]\label{Z Is a PID}
+The ring of integers $\Z$ is a principal ideal domain.
+\end{proposition}
+
+\begin{proof}
+We already know $\Z$ is an integral domain. Let $I \subseteq \Z$ be an arbitrary ideal. If $I = \{0\}$, then $I = \langle 0\rangle$ is principal.
+
+Now suppose $I \neq \{0\}$. Choose a nonzero element $m \in I$; since $(I, +)$ is a subgroup, $-m \in I$ as well, so $|m| > 0$ lies in $I$. Thus the set of positive integers in $I$, namely $I^+ = I \cap \N_{>0}$, is nonempty. By the Well-Ordering Principle, $I^+$ has a \emph{smallest} positive element $d \in I$. We claim that $I = \langle d\rangle = d\Z$.
+
+Since $d \in I$ and $I$ is an ideal, absorption immediately gives $\langle d\rangle = d\Z \subseteq I$. Conversely, take any $a \in I$. By the Division Algorithm in $\Z$, there exist integers $q, r \in \Z$ such that
+\[
+    a = qd + r \qquad \text{with } 0 \leq r < d.
+\]
+Rearranging gives $r = a - qd$. Because $a \in I$ and $qd \in I$, closure of $I$ under subtraction implies $r \in I$. If $r > 0$, then $r$ would be a positive element of $I$ strictly smaller than $d$, contradicting the minimality of $d$! Hence $r = 0$, which means $a = qd \in \langle d\rangle$. Thus $I \subseteq \langle d\rangle$, proving $I = \langle d\rangle$.
+\end{proof}
+
+\begin{remark}
+Compare this proof to the classical group theory theorem that \emph{every subgroup of a cyclic group is cyclic}! In fact, because an ideal of $\Z$ is literally just an additive subgroup of $(\Z, +)$ (absorption by integers $n \in \Z$ is just repeated addition!), proving $\Z$ is a PID is the exact same argument as proving every subgroup of $(\Z, +)$ is cyclic.
+\end{remark}
+
+The exact same ``minimal size + division with remainder'' blueprint works for polynomials over a field, where the degree of a polynomial plays the role of absolute value!
+
+\begin{proposition}[{$F[x]$} over a Field $F$ Is a Principal Ideal Domain]\label{F[x] Is a PID}
+If $F$ is a field, then the polynomial ring $F[x]$ is a principal ideal domain.
+\end{proposition}
+
+\begin{proof}
+Since $F$ is a field, it is an integral domain, so $F[x]$ is also an integral domain by Proposition~\ref{R Is an Integral Domain if and only if R[x] Is}. Let $I \subseteq F[x]$ be an arbitrary ideal. If $I = \{0\}$, then $I = \langle 0\rangle$ is principal.
+
+Suppose $I \neq \{0\}$, and among all nonzero polynomials in $I$, choose a nonzero polynomial $g(x) \in I$ of \emph{smallest possible degree} (by the Well-Ordering Principle applied to $\{\deg(f) : f \in I \setminus \{0\}\} \subseteq \N \cup \{0\}$). We claim $I = \langle g(x)\rangle$.
+
+Again, $\langle g(x)\rangle \subseteq I$ is immediate because $g(x) \in I$. For the reverse inclusion, take any $f(x) \in I$. Because $F$ is a \emph{field}, the leading coefficient of $g(x)$ is a unit in $F$, which allows us to perform polynomial long division (the Division Algorithm in $F[x]$) to find polynomials $q(x), r(x) \in F[x]$ such that
+\[
+    f(x) = q(x)g(x) + r(x), \qquad \text{where either } r(x) = 0 \text{ or } \deg(r) < \deg(g).
+\]
+Then $r(x) = f(x) - q(x)g(x) \in I$. If $r(x) \neq 0$, then $r(x)$ would be a nonzero polynomial in $I$ with $\deg(r) < \deg(g)$, contradicting the minimal degree of $g(x)$! Therefore $r(x) = 0$, so $f(x) = q(x)g(x) \in \langle g(x)\rangle$. Hence $I = \langle g(x)\rangle$ is principal. (Note that dividing $g(x)$ by its nonzero leading coefficient even gives a unique \emph{monic} generator for every nonzero ideal of $F[x]$!)
+\end{proof}
+
+\begin{example}[Classical Examples and Non-Examples of PIDs]
+\leavevmode
+\begin{itemize}[itemsep=4pt, topsep=4pt]
+    \item \textbf{Every field $F$ (such as $\Q, \R, \C, \Fp$):} Any field $F$ is trivially a PID! Indeed, let $I \subseteq F$ be an ideal. If $I = \{0\}$, then $I = \langle 0\rangle$. If $I \neq \{0\}$, pick any nonzero element $u \in I$. Because $F$ is a field, $u$ is a unit with inverse $u^{-1} \in F$, so absorption gives $1 = u^{-1} u \in I$, and then for every $r \in F$ we have $r = r \cdot 1 \in I$, forcing $I = F = \langle 1\rangle$. Thus a field has \emph{only two ideals}---$\langle 0\rangle$ and $\langle 1\rangle$---both of which are principal!
+    \item \textbf{The integers $\Z$:} As proved in Proposition~\ref{Z Is a PID}, $\Z$ is the archetypal PID that is \emph{not} a field. Notice how ideal arithmetic in $\Z$ now translates number theory cleanly into generator equations: $\langle m\rangle + \langle n\rangle = \langle \gcd(m, n)\rangle$ and $\langle m\rangle \cap \langle n\rangle = \langle \operatorname{lcm}(m, n)\rangle$.
+    \item \textbf{Univariate polynomial rings over a field ($\Qx, \R[x], \C[x], \Fpx$):} By Proposition~\ref{F[x] Is a PID}, $F[x]$ is a PID whenever $F$ is a field. Notice where the proof \emph{needed} $F$ to be a field: we divided by the leading coefficient of $g(x)$ during polynomial long division!
+    \item \textbf{The Gaussian integers $\Z[i] = \{a + bi : a, b \in \Z\}$:} Equipped with ordinary complex addition and multiplication, $\Z[i]$ is a subring of $\C$ (hence an integral domain) and is a classical example of a PID from algebraic number theory. Just like $\Z$ and $F[x]$, one proves $\Z[i]$ is a PID by choosing a nonzero element $d \in I$ of minimal norm $N(a + bi) = a^2 + b^2$ and showing that rounding in the complex plane gives division with remainder of strictly smaller norm! (Rings with such a ``size + division with remainder'' structure are called \emph{Euclidean domains}, which we will explore in a later chapter.)
+    \item \textbf{Classical non-examples of PIDs:}
+    \begin{itemize}[itemsep=2pt, topsep=2pt]
+        \item \emph{$\Zx$ is NOT a PID:} Even though $\Z$ is a PID, adjoining $x$ destroys the PID property! As we proved earlier, $\langle x, 2\rangle \subseteq \Zx$ is not principal (precisely because $2$ is not invertible in $\Z$, blocking polynomial division of $x$ by $2$). In fact, $R[x]$ is a PID \emph{if and only if} $R$ is a field!
+        \item \emph{$F[x, y]$ (polynomials in two variables over a field $F$) is NOT a PID:} Viewing $F[x, y] = (F[x])[y]$, the coefficient ring $F[x]$ is not a field (for instance, $x$ is not a unit). By an argument identical to $\langle x, 2\rangle \subseteq \Zx$, the ideal $\langle x, y\rangle \subseteq F[x, y]$ of polynomials with zero constant term cannot be generated by any single polynomial $d(x, y)$.
+        \item \emph{$\Z_6$ (or $\Z_n$ for composite $n$) is NOT a PID:} Be careful with definitions! Every ideal of $\Z_6$ \emph{is} actually principal (its ideals are $\langle 0\rangle, \langle 1\rangle, \langle 2\rangle, \langle 3\rangle$), yet $\Z_6$ is \emph{not} a PID because it has zero divisors ($2 \cdot 3 \equiv 0$) and therefore fails to be an integral domain! (A commutative unital ring in which every ideal is principal, even allowing zero divisors, is instead called a \emph{principal ideal ring}, or \emph{PIR}.)
+    \end{itemize}
+\end{itemize}
+\end{example}
+
+\end{document}
