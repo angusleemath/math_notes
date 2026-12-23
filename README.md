@@ -46,19 +46,19 @@
 - Background expectations: basic group theory, elementary number theory, and introductory linear algebra.
 
 #### `1` Introduction to Rings
-- **1.1 Definition of a Ring** — Ring axioms, rings with unity, commutative rings, fields, and classic examples ($\mathbb{Z}$, $\mathbb{Q}, \mathbb{R}, \mathbb{C}$, polynomial rings, $\mathbb{Z}_n / \mathbb{F}_p$, matrix rings $M_n(\mathbb{R})$).
+- **1.1 Definition of a Ring** — Ring axioms, rings with unity, commutative rings, fields, and classic examples like the integers, rationals, reals, complex numbers, polynomial rings and matrix rings.
 - **1.2 Basic Properties of Rings** — Unity forcing commutativity of addition, elementary multiplication properties, and uniqueness of the multiplicative identity.
 - **1.3 Subrings** — Subring Test, examples, and why commutativity is inherited while unity is not.
-- **1.4 Units, Zero Divisors, and Nilpotent Elements** — Unit group $R^\times$, annihilators, nilpotent elements (and why nonzero nilpotents are zero divisors), and why zero divisors cannot be units.
-- **1.5 Integral Domains** — Examples & non-examples, proof that every finite integral domain is a field, and subrings of integral domains.
-- **1.6 Characteristic of a Ring** — Definition of $\operatorname{char}(R)$ and proof that integral domains have characteristic $0$ or prime $p$.
-- **1.7 Polynomial Rings** — Formal polynomials $R[x]$ (including noncommutative $M_2(\mathbb{R})[x]$), primitive & irreducible polynomials, Gauss's Lemma, irreducibility in $\mathbb{Z}[x]$ vs. $\mathbb{Q}[x]$, $R$-linear independence of powers of $x$, and proving $R[x]$ is an integral domain iff $R$ is.
+- **1.4 Units, Zero Divisors, and Nilpotent Elements** — group of units, zero divisors and annihilators, nilpotent elements and related proofs.
+- **1.5 Integral Domains** — Examples & non-examples and finite integral domains.
+- **1.6 Characteristic of a Ring** — Definition of rings of characteristic $n$ and proof that integral domains have characteristic $0$ or prime $p$.
+- **1.7 Polynomial Rings** — Formal polynomials (including noncommutative rings, primitive & irreducible polynomials, Gauss's Lemma, irreducibility in integers and rationals, $R$-linear independence of powers of $x$, and proving $R[x]$ is an integral domain iff $R$ is.
 
 #### `2` Ideals
-- **2.1 Cosets and Ideals** — Additive cosets, why coset multiplication requires absorption, left/right/two-sided ideals, and generated ideals $\langle a_1, \dots, a_k \rangle$.
+- **2.1 Cosets and Ideals** — Additive cosets, motivation for ideals, left/right/two-sided ideals, and generated ideals $\langle a_1, \dots, a_k \rangle$.
 - **2.2 Ideal Arithmetic** — Sum ($I + J$), intersection ($I \cap J$), and product ($IJ$) of ideals, closure proofs, the inclusion chain $IJ \subseteq I \cap J \subseteq I, J \subseteq I + J$, and "illegal" ideal operations (unions, set differences, naive products/quotients).
 - **2.3 Quotient Rings** — Definition of $R/I$, inherited properties, and a worked computation of $\mathbb{Z}[x]/(x - 3, 2)$.
-- **2.4 Principal Ideals and Principal Ideal Domains** — Commutative unital vs. general principal ideals (with group-action/orbit & normal-closure analogies), non-principal ideals like $\langle x, 2 \rangle \subseteq \mathbb{Z}[x]$, noncommutative example in $M_2(\mathbb{R})$, proofs that $\mathbb{Z}$ and $F[x]$ are PIDs, and classic examples & non-examples ($\mathbb{Z}[i]$, $\mathbb{Z}[x]$, $F[x, y]$, $\mathbb{Z}_6$).
+- **2.4 Principal Ideals and Principal Ideal Domains** — Commutative unital vs. general principal ideals (with group-action/orbit & normal-closure analogies), non-principal ideals, noncommutative example, proofs that $\mathbb{Z}$ and $F[x]$ are PIDs, and classic examples & non-examples.
 
 </details>
 
