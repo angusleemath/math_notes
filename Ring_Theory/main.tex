@@ -13,7 +13,7 @@
     urlcolor=sectionAccent,
     citecolor=sectionAccent
 }
-\usepackage{cleveref}  % Package cleveref must come *after* hyperref
+\usepackage{cleveref}
 \usepackage{xcolor}
 \definecolor{sectionAccent}{HTML}{CEC1E7}
 \usepackage{enumitem}
@@ -78,11 +78,9 @@
     {0pt}
     {\splashsubstar}
 
-% Ensure sections and subsections are numbered (secnumdepth was 0, which hid \thesection)
 \setcounter{secnumdepth}{3}
 \setcounter{section}{-1}
 
-% --- Table of Contents Styling (matching section aesthetic) ---
 \renewcommand{\contentsname}{Table of Contents}
 
 \titlecontents{section}
@@ -170,7 +168,7 @@ Here are a few foundational examples to keep in mind as we build up the theory:
 
 \subsection{Basic Properties of Rings}\label{Basic Properties of Rings}
 
-Before we explore the more interesting propertyes of rings, let us verify a few elementary facts directly from the ring axioms. Along the way, we will even see a surprising redundancy in the definition of a unital ring.
+Before we explore the more interesting properties of rings, let us verify a few elementary facts directly from the ring axioms. Along the way, we will even see a surprising redundancy in the definition of a unital ring.
 
 \begin{proposition}[Unity Forces Commutativity of Addition]\label{Unity Forces Commutativity of Addition}
 Suppose $(R, +, \cdot)$ satisfies all the axioms of a ring with unity \emph{except} possibly commutativity of addition (that is, $(R, +)$ is merely a group). Then $(R, +)$ is automatically abelian.
@@ -373,7 +371,7 @@ contradicting $b \neq 0$. Therefore $a$ cannot be both a zero divisor and a unit
 
 \subsection{Integral Domains}\label{Integral Domains}
 
-We, as humans, are used to arithmetic in fields like $\R$ or $\Q$ or even in rings like $\Z$. However, seeing as there is a significant departure from our intuitive understanding of arithmetic to arithmetic in rings, this motivatives the definition of a special class of rings. These are rings that behave most like the integers $\Z$: commutative, unital, and free of zero divisors.
+We, as humans, are used to arithmetic in fields like $\R$ or $\Q$ or even in rings like $\Z$. However, seeing as there is a significant departure from our intuitive understanding of arithmetic to arithmetic in rings, this motivates the definition of a special class of rings. These are rings that behave most like the integers $\Z$: commutative, unital, and free of zero divisors.
 
 \begin{definition}[Integral Domain]\label{Integral Domain}
 A commutative ring $R$ with unity (with $1 \neq 0$) is called an \textbf{integral domain} if it has no zero divisors. Equivalently, for all $a, b \in R$,
@@ -950,7 +948,7 @@ What goes wrong if we drop unity or commutativity? Two subtle obstacles immediat
     \item \textbf{Without commutativity, left and right multiples do not match!} In a noncommutative ring like $M_2(\R)$, an expression $ra$ only absorbs multiplication on the left, while $as$ only absorbs on the right. Even worse, a single sandwich term $ras$ is still not closed under addition: $r_1 a s_1 + r_2 a s_2$ cannot in general be collapsed into a single $ras$! Thus, a two-sided principal ideal must allow \emph{finite sums} of two-sided multiples $\sum r_i a s_i$.
 \end{enumerate}
 
-Accounting for both obstacles leads directly to the general definition of the smallest left, right, or two-sided ideal containing $a$. These complicatons motivate the following definition of a principal ideal for a general ring.
+Accounting for both obstacles leads directly to the general definition of the smallest left, right, or two-sided ideal containing $a$. These complications motivate the following definition of a principal ideal for a general ring.
 
 \begin{definition}[Principal Ideal]\label{Principal Ideal}
 Let $R$ be an arbitrary ring (not necessarily commutative and not necessarily with unity), and let $a \in R$. Recall that for $n \in \Z$, $na$ denotes repeated addition of $a$ (or $-a$ if $n < 0$, and $0$ if $n = 0$).
