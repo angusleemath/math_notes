@@ -146,9 +146,10 @@ A \textbf{ring} is a set $R$ equipped with two binary operations, typically call
 
 It is important to note that we do \emph{not} assume multiplication is commutative, nor that every nonzero element has a multiplicative inverse. When a ring satisfies extra properties, we name it accordingly:
 \begin{itemize}[itemsep=2pt, topsep=4pt]
-    \item If there exists an element $1 \in R$ such that $1 \cdot a = a \cdot 1 = a$ for all $a \in R$, we call $R$ a \textbf{ring with unity} (or a \textbf{unital ring}).
     \item If $ab = ba$ for all $a, b \in R$, we call $R$ a \textbf{commutative ring}.
-    \item If $R$ is a commutative ring with unity (with $1 \neq 0$) such that, for all nonzero $a \in R$, there exists an element $a^{-1}\in R$ such that $a \cdot a^{-1} = 1$, we call $R$ a \textbf{field}.
+    \item If there exists an element $1 \in R$ such that $1 \cdot a = a \cdot 1 = a$ for all $a \in R$, we call $R$ a \textbf{ring with unity} (or a \textbf{unital ring}).
+    \item If $R$ is a unital ring such that, for all $a\in R$, there exists $a^{-1}\in R$ such that $a\cdot a^{a-1} = 1$, then we call $R$ a \textbf{division ring}.
+    \item If $R$ is a commutative division ring, we call $R$ a \textbf{field}.
 \end{itemize}
 
 \begin{remark}
@@ -159,10 +160,11 @@ Some textbooks use an alternative definition where a ring has a multiplicative i
 Here are a few foundational examples to keep in mind as we build up the theory:
 \begin{itemize}[itemsep=4pt, topsep=4pt]
     \item \textbf{The integers $\Z$:} Under ordinary addition and multiplication, $\Z$ is the classic commutative ring with unity. Notice that most elements do not have multiplicative inverses in $\Z$, which is what distinguishes a ring from a field.
-    \item \textbf{The number systems $\Q, \R, \C$:} The rationals, reals, and complex numbers are all commutative rings with unity. In fact, they are \emph{fields}, since every nonzero element has a multiplicative inverse.
+    \item \textbf{The number systems $\Q, \R, \C$:} The rationals, reals, and complex numbers are all commutative division rings. In other words, they are \emph{fields}.
     \item \textbf{Polynomial rings $\Zx, \Qx, \Fpx$:} The set of polynomials in an indeterminate $x$ with coefficients in $\Z$ (written $\Zx$), $\Q$ (written $\Qx$), or $\Fp$ (written $\Fpx$) forms a commutative ring with unity under standard polynomial addition and multiplication.
-    \item \textbf{The integers modulo $n$, $\Z_n$ (also denoted as $\Z/n\Z$):} With addition and multiplication taken modulo $n$, $\Z_n$ is a finite commutative ring with unity. When $n = p$ is prime, every nonzero element is invertible. In other words, $\Z_p$ is a field with p elements, typically denoted as $\Fp$.
+    \item \textbf{The integers modulo $n$, $\Z_n$ (also denoted as $\Z/n\Z$):} With addition and multiplication taken modulo $n$, $\Z_n$ is a finite commutative ring with unity. When $n = p$ is prime, $Z_p$ is also a division ring. In other words, $\Z_p$ is a field with p elements, typically denoted as $\Fp$.
     \item \textbf{Matrix rings $M_n(\R)$:} For $n \geq 2$, the set of $n \times n$ real matrices with matrix addition and multiplication is a ring with unity (the identity matrix $I_n$), but it is \emph{not} commutative.
+    \item \textbf{Hamilton's quaternions $\mathbb{H}$:} The set $\mathbb{H} = \{a + bi + cj + dk : a, b, c, d \in \R\}$, with componentwise addition and multiplication determined by the relations $i^2 = j^2 = k^2 = ijk = -1$ is a (noncommutative) \emph{division ring}.
 \end{itemize}
 \end{example}
 
@@ -397,6 +399,27 @@ Every finite integral domain is a field.
 \end{proposition}
 
 \begin{proof}
+    Let $D$ be a finite integral domain. To prove $D$ is a field, it suffices to show that every nonzero element of $D$ has a multiplicative inverse.
+
+    Fix an arbitrary nonzero element $a\in D$, and consider the sequence:
+    \begin{align*}
+        \{1,a,a^2,a^3,\dots\}.
+    \end{align*}
+    Since $D$ is a finite set, by the pigeonhole principle, there must exist two elements, we denote $a^n,a^m$ such that $a^n = a^m$ where $m>n$. By simple algebraic manipulations:
+    \begin{align*}
+        a^m &= a^n\\
+        a^m - a^n &= 0\\
+        a^n(a^{m-n}-1) & =0.
+    \end{align*} Since $D$ is an integral domain, we have that either $a^n=0$ or $a^{m-n} - 1=0$. However, $a^n\neq 0$ since that would imply $a$ is nilpotent which we have already proven implies $a$ is a zero divisor, contradicting the fact that $D$ is an integral domain. Thus:
+    \begin{align*}
+        a^{m-n} - 1 &= 0\\
+        a^{m-n} &= 1\\
+        a(a^{m - n - 1}) &= 1
+    \end{align*}Since $m>n$, we know that $m-n-1 \geq 0$ such that $a^{m-n-1}$ is defined and we have found an inverse for our arbitrary nonzero element $a\in D$. Thus, $D$ is a field.
+
+\end{proof}
+
+\begin{proof}[Alternate proof]
 Let $D$ be a finite integral domain. By definition, $D$ is already a commutative ring with unity (with $1 \neq 0$), so it suffices to show that every nonzero element of $D$ has a multiplicative inverse.
 
 Fix an arbitrary nonzero element $a \in D$, and consider the left multiplication map
@@ -725,27 +748,27 @@ Ideals play the exact same role in ring theory that normal subgroups play in gro
 
 In a commutative ring $R$ with unity, a very common way to construct an ideal is to take all finite $R$-linear combinations of a chosen set of elements $a_1, \dots, a_k \in R$. This is called the \textbf{ideal generated by $a_1, \dots, a_k$}, denoted
 \[
-    \langle a_1, \dots, a_k\rangle = \{r_1 a_1 + r_2 a_2 + \cdots + r_k a_k : r_1, \dots, r_k \in R\}.
+    (a_1, \dots, a_k) = \{r_1 a_1 + r_2 a_2 + \cdots + r_k a_k : r_1, \dots, r_k \in R\}.
 \]
 
 \begin{example}[Examples of Ideals]
 \leavevmode
 \begin{itemize}[itemsep=4pt, topsep=4pt]
     \item \textbf{Trivial ideals:} In any ring $R$, both $\{0\}$ and $R$ itself are two-sided ideals.
-    \item \textbf{Multiples of $n$ in $\Z$:} For any integer $n$, the subring $n\Z = (n) = \{nk : k \in \Z\}$ is an ideal of $\Z$, since for any $r \in \Z$ and $nk \in n\Z$, we have $r(nk) = n(rk) \in n\Z$.
+    \item \textbf{Multiples of $n$ in $\Z$:} For any integer $n$, the subring $n\Z = \langle n\rangle = \{nk : k \in \Z\}$ is an ideal of $\Z$, since for any $r \in \Z$ and $nk \in n\Z$, we have $r(nk) = n(rk) \in n\Z$.
     \item \textbf{The ideal $\langle x\rangle$ in $R[x]$:} For any commutative ring $R$ with unity, let
     \[
         \langle x\rangle = \{x f(x) : f(x) \in R[x]\}.
     \]
-    This is precisely the set of all polynomials in $R[x]$ with constant term $0$. Clearly the difference of two such polynomials still has constant term $0$, and multiplying by \emph{any} polynomial $r(x) \in R[x]$ yields $r(x)\bigl(x f(x)\bigr) = x\bigl(r(x)f(x)\bigr) \in (x)$.
+    This is precisely the set of all polynomials in $R[x]$ with constant term $0$. Clearly the difference of two such polynomials still has constant term $0$, and multiplying by \emph{any} polynomial $r(x) \in R[x]$ yields $r(x)\bigl(x f(x)\bigr) = x\bigl(r(x)f(x)\bigr) \in \langle x\rangle$.
     \item \textbf{The ideal $\langle x^2 + 1\rangle$ in $\R[x]$:} This is the set of all real polynomial multiples of $x^2 + 1$,
     \[
         \langle x^2 + 1\rangle = \{(x^2 + 1)f(x) : f(x) \in \R[x]\}.
     \]
     Again, it absorbs multiplication from any polynomial in $\R[x]$.
-    \item \textbf{The ideal $\langle x, 2\rangle$ in $\Zx$:} Consider
+    \item \textbf{The ideal $(x, 2)$ in $\Zx$:} Consider
     \[
-        \langle x, 2\rangle = \{x f(x) + 2 g(x) : f(x), g(x) \in \Zx\}.
+        (x, 2) = \{x f(x) + 2 g(x) : f(x), g(x) \in \Zx\}.
     \]
     This is precisely the set of all polynomials in $\Zx$ whose constant term is even: any $x f(x) + 2 g(x)$ has constant term $2g(0)$ (which is even), and conversely any polynomial $p(x) = 2k + a_1 x + \cdots + a_n x^n$ with even constant term equals $x(a_1 + \cdots + a_n x^{n-1}) + 2k \in (x, 2)$.
 \end{itemize}
@@ -834,7 +857,7 @@ Even if $I$ and $J$ are only assumed to be left (respectively, right) ideals, th
 
     \item \textbf{In the polynomial ring $\Zx$:} Let $I = \langle x\rangle$ (polynomials with constant term $0$) and $J = \langle 2\rangle$ (polynomials with all coefficients even).
     \begin{itemize}[itemsep=2pt, topsep=2pt]
-        \item \emph{Sum:} $I + J = \{x f(x) + 2 g(x) : f(x), g(x) \in \Zx\} = \langle x, 2\rangle$, the ideal of polynomials with even constant term from our earlier example.
+        \item \emph{Sum:} $I + J = \{x f(x) + 2 g(x) : f(x), g(x) \in \Zx\} = (x, 2)$, the ideal of polynomials with even constant term from our earlier example.
         \item \emph{Product and Intersection:} Here $IJ = \langle 2x\rangle$, the set of polynomials with constant term $0$ and all higher coefficients even. In this case, $I \cap J = \langle 2x\rangle$ as well: if $p(x) \in \langle x\rangle \cap \langle 2\rangle$, then its constant term is $0$ (since $p \in \langle x\rangle$) and every coefficient is even (since $p \in \langle 2\rangle$), so we can factor out $2x$ to write $p(x) = 2x\, q(x) \in \langle 2x\rangle$.
     \end{itemize}
 \end{itemize}
@@ -853,16 +876,16 @@ Let $R$ be a ring and $I, J$ be ideals of $R$. The following natural-looking con
 
     \item \textbf{Set difference $I \setminus J$ (and complement $R \setminus I$):} Every ideal must contain the additive identity $0$, because $(I, +)$ is a subgroup of $(R, +)$. Since $0 \in J$, removing $J$ immediately deletes $0$, so $0 \notin I \setminus J$ and $I \setminus J$ can \emph{never} be an ideal! Even if one tries to patch this by putting $0$ back in, $(I \setminus J) \cup \{0\}$ still fails both closure under addition and absorption: for $I = 2\Z$ and $J = 4\Z$ in $\Z$, we have $2 \in (2\Z \setminus 4\Z) \cup \{0\}$, yet $2 + 2 = 4 \notin (2\Z \setminus 4\Z) \cup \{0\}$ and absorbing multiplication by $2 \in \Z$ gives $2 \cdot 2 = 4 \notin (2\Z \setminus 4\Z) \cup \{0\}$.
 
-    \item \textbf{Naive elementwise products $\{ab : a \in I,\; b \in J\}$:} Why did Definition~\ref{Sum, Intersection, and Product of Ideals} force us to take \emph{finite sums} of products for $IJ$? Consider the ideal $I = J = \langle x, 2\rangle$ in $\Zx$, and look at the naive product set $P = \{fg : f, g \in \langle x, 2\rangle\}$. Notice that $x, 2 \in \langle x, 2\rangle$, so both
+    \item \textbf{Naive elementwise products $\{ab : a \in I,\; b \in J\}$:} Why did Definition~\ref{Sum, Intersection, and Product of Ideals} force us to take \emph{finite sums} of products for $IJ$? Consider the ideal $I = J = (x, 2)$ in $\Zx$, and look at the naive product set $P = \{fg : f, g \in (x, 2)\}$. Notice that $x, 2 \in (x, 2)$, so both
     \[
         x^2 = x \cdot x \in P \qquad \text{and} \qquad 4 = 2 \cdot 2 \in P.
     \]
     However, their sum $x^2 + 4$ does \emph{not} lie in $P$! Indeed, by unique factorization of polynomials (or simply checking degrees and roots), the only way to factor $x^2 + 4 = f(x)g(x)$ in $\Zx$ is for one factor to be a constant $\pm 1, \pm 2, \pm 4$ and the other to be the matching quadratic, since $x^2 + 4$ has no real (let alone integer) linear factors. In any constant-times-quadratic factorization:
     \begin{itemize}[itemsep=2pt, topsep=2pt]
-        \item If $f(x) = \pm 1$, then $f(0) = \pm 1$ is odd, so $f \notin \langle x, 2\rangle$.
+        \item If $f(x) = \pm 1$, then $f(0) = \pm 1$ is odd, so $f \notin (x, 2)$.
         \item If $f(x) = \pm 2$ or $\pm 4$, then $2$ divides $f(x)$, which would force $2$ to divide the leading coefficient $1$ of $x^2 + 4 = f(x)g(x)$, impossible!
     \end{itemize}
-    Thus $x^2 + 4$ cannot be written as a single product $f(x)g(x)$ with $f, g \in \langle x, 2\rangle$, proving that $P$ is not closed under addition and hence is not an ideal.
+    Thus $x^2 + 4$ cannot be written as a single product $f(x)g(x)$ with $f, g \in (x, 2)$, proving that $P$ is not closed under addition and hence is not an ideal.
 
     \item \textbf{Naive elementwise quotients $\{a/b : a \in I,\; b \in J \setminus \{0\}\}$:} Even inside a field (or passing to $\Q$ for ideals of $\Z$), dividing elements of $I$ by nonzero elements of $J$ breaks everything at once: in a general ring division does not even exist (due to non-units and zero divisors), and even in $\Z \subseteq \Q$, dividing elements of $4\Z$ by nonzero elements of $6\Z$ produces fractions like $4/6 = 2/3 \notin \Z$ that leave the ring entirely! (Later in commutative algebra, there \emph{is} a well-defined notion of an ``ideal quotient'' or ``colon ideal'' $(I : J) = \{r \in R : rJ \subseteq I\}$, which avoids illegal division by turning it into a multiplication condition inside $R$.)
 \end{itemize}
@@ -921,14 +944,14 @@ is a ring with exactly $2$ elements (behaving identically to $\Z_2 = \Fp$ with $
 
 \subsection{Principal Ideals and Principal Ideal Domains}\label{Principal Ideals and Principal Ideal Domains}
 
-Among all ideals we can construct, the simplest and most natural are those generated by a \emph{single} element. Just as cyclic subgroups $\langle g\rangle$ are the fundamental single-generator building blocks in group theory, \emph{principal ideals} are the single-generator building blocks of ring theory. Because the concrete formula for a single-generator ideal depends heavily on whether our ring is commutative and has a multiplicative identity, we give the intuitive commutative-with-unity definition first before stating the completely general version.
+Among all ideals we can construct, the simplest and most natural are those generated by a \emph{single} element. Just like cyclic subgroups, \emph{principal ideals} are the single-generator building blocks of ring theory. Because the concrete formula for a single-generator ideal depends heavily on whether our ring is commutative and has a multiplicative identity, we give the intuitive definition for a commutative ring with unity first and briefly note what changes in general rings.
 
 \begin{definition}[Principal Ideal in a Commutative Ring with Unity]\label{Principal Ideal in a Commutative Ring with Unity}
-Let $R$ be a commutative ring with unity, and let $a \in R$. The \textbf{principal ideal generated by $a$}, denoted $\langle a\rangle$ (or $(a)$), is the set of all $R$-multiples of $a$:
+Let $R$ be a commutative ring with unity, and let $a \in R$. The \textbf{principal ideal generated by $a$}, denoted $\langle a\rangle$ (we use $\langle a\rangle$ so as not to conflict with our notation for general ideals), is the set of all $R$-multiples of $a$:
 \[
-    \langle a\rangle = aR = Ra = \{ra : r \in R\}.
+    \langle a\rangle = Ra = aR = \{ra : r \in R\}.
 \]
-Equivalently, an ideal $I \subseteq R$ is called a \textbf{principal ideal} if $I = \langle a\rangle$ for some element $a \in R$.
+Equivalently, an ideal $I \subseteq R$ is called a principal ideal if $I = \langle a\rangle$ for some element $a \in R$.
 \end{definition}
 
 It is quick to check why this definition works effortlessly here:
@@ -948,80 +971,43 @@ What goes wrong if we drop unity or commutativity? Two subtle obstacles immediat
     \item \textbf{Without commutativity, left and right multiples do not match!} In a noncommutative ring like $M_2(\R)$, an expression $ra$ only absorbs multiplication on the left, while $as$ only absorbs on the right. Even worse, a single sandwich term $ras$ is still not closed under addition: $r_1 a s_1 + r_2 a s_2$ cannot in general be collapsed into a single $ras$! Thus, a two-sided principal ideal must allow \emph{finite sums} of two-sided multiples $\sum r_i a s_i$.
 \end{enumerate}
 
-Accounting for both obstacles leads directly to the general definition of the smallest left, right, or two-sided ideal containing $a$. These complications motivate the following definition of a principal ideal for a general ring.
+Accounting for both obstacles leads to a more involved general definition of the smallest left, right, or two-sided ideal containing $a$. Since our primary focus will be commutative rings with unity (and integral domains in particular), we restrict our attention to Definition~\ref{Principal Ideal in a Commutative Ring with Unity} and defer the general case for now.
 
 \begin{definition}[Principal Ideal]\label{Principal Ideal}
-Let $R$ be an arbitrary ring (not necessarily commutative and not necessarily with unity), and let $a \in R$. Recall that for $n \in \Z$, $na$ denotes repeated addition of $a$ (or $-a$ if $n < 0$, and $0$ if $n = 0$).
-\begin{itemize}[itemsep=4pt, topsep=4pt]
-    \item The \textbf{principal left ideal} generated by $a$ is the smallest left ideal of $R$ containing $a$:
-    \[
-        \langle a\rangle_L = Ra + \Z a = \{ra + na : r \in R,\; n \in \Z\}.
-    \]
-    \item The \textbf{principal right ideal} generated by $a$ is the smallest right ideal of $R$ containing $a$:
-    \[
-        \langle a\rangle_R = aR + \Z a = \{ar + na : r \in R,\; n \in \Z\}.
-    \]
-    \item The \textbf{principal (two-sided) ideal} generated by $a$ is the smallest two-sided ideal of $R$ containing $a$:
-    \[
-        \langle a\rangle = RaR + Ra + aR + \Z a = \left\{\sum_{i=1}^{m} r_i a s_i + ra + as + na : m \in \N \cup \{0\},\; r_i, s_i, r, s \in R,\; n \in \Z\right\}.
-    \]
-\end{itemize}
+We omit the definition for general principal ideals for now.
 \end{definition}
 
-\begin{remark}[Reconciling the Two Definitions]
-Notice how Definition~\ref{Principal Ideal} collapses step-by-step back to Definition~\ref{Principal Ideal in a Commutative Ring with Unity} as we restore our extra hypotheses:
-\begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item If $R$ \textbf{has unity $1$}, then every term $na = (n \cdot 1)a \cdot 1$, $ra = r a \cdot 1$, and $as = 1 \cdot a s$ can already be written in the form $r_i a s_i$! Thus the extra $+ Ra + aR + \Z a$ terms become completely redundant: $\langle a\rangle_L = Ra$, $\langle a\rangle_R = aR$, and $\langle a\rangle = RaR = \bigl\{\sum_{i=1}^m r_i a s_i : r_i, s_i \in R\bigr\}$.
-    \item If $R$ is \textbf{commutative} (even without unity), then $r_i a s_i = (r_i s_i)a \in Ra$ and $as = sa \in Ra$, so everything collapses to $\langle a\rangle = Ra + \Z a = \{ra + na : r \in R, n \in \Z\}$. For our earlier example $a = 2$ in $R = 2\Z$, this gives $4\Z + 2\Z = 2\Z$, which now properly contains $2$!
-    \item If $R$ is \textbf{both commutative and unital}, both simplifications happen at once, recovering $\langle a\rangle = Ra = \{ra : r \in R\}$.
-\end{itemize}
-\end{remark}
-
-\begin{remark}[Analogies with Group Actions, Orbits, and Normal Closures]
-If the progression from $\{ra\}$ to $\sum r_i a s_i$ feels familiar, that is because it mirrors fundamental constructions from group theory!
+\begin{remark}[Analogies with Group Actions, Orbits, and Cyclic Subgroups]
+Definition~\ref{Principal Ideal in a Commutative Ring with Unity}---and the complications noted above when commutativity is dropped---mirrors fundamental constructions from group theory!
 \begin{itemize}[itemsep=4pt, topsep=4pt]
-    \item \textbf{Orbits of a multiplicative action:} When $R$ is a ring with unity, the multiplicative monoid $(R, \cdot)$ acts on the set $R$ itself by left multiplication ($r \cdot x = rx$). Under this action, the \textbf{orbit} of an element $a \in R$ is literally the set
+    \item \textbf{Orbits of a multiplicative action:} When $R$ is a commutative ring with unity, the multiplicative monoid $(R, \cdot)$ acts on the set $R$ itself by multiplication ($r \cdot x = rx$). Under this action, the \textbf{orbit} of an element $a \in R$ is literally the set
     \[
-        \operatorname{Orb}_R(a) = \{r \cdot a : r \in R\} = Ra!
+        \operatorname{Orb}_R(a) = \{r \cdot a : r \in R\} = Ra = \langle a\rangle!
     \]
-    In a commutative ring with unity, a principal ideal $\langle a\rangle = Ra$ is \emph{precisely} the orbit of $a$ under multiplication by $R$! Even better, because $R$ distributes over addition, this single orbit $Ra$ is automatically closed under addition and subtraction ($r_1 a - r_2 a = (r_1 - r_2)a$), so the orbit itself is already an additive subgroup without taking any further span. (Compare this to the \textbf{orbit of $a$ under the unit group $R^\times$}, namely $\{ua : u \in R^\times\}$: since units are invertible, two elements $a$ and $b$ lie in the same $R^\times$-orbit---called \emph{associates}---if and only if they generate the \emph{exact same} principal ideal $\langle a\rangle = \langle b\rangle$!)
-    \item \textbf{Cyclic subgroups vs.\ normal closures:} In an abelian group $(G, +)$, the subgroup generated by $a$ is simply the cyclic subgroup $\langle a\rangle = \{na : n \in \Z\}$, and it is automatically normal. In a \emph{non-abelian} group $G$, however, the cyclic subgroup $\langle g\rangle$ is usually \emph{not} normal! To build the smallest \emph{normal} subgroup containing $g$---called the \textbf{normal closure} of $g$---we first take its \textbf{conjugacy class} $\operatorname{Cl}(g) = \{x g x^{-1} : x \in G\}$ (the orbit of $g$ under the conjugation action of $G$), and because a single conjugacy class is not closed under the group operation, we must take all \emph{finite products} of conjugates and their inverses:
-    \[
-        \langle\langle g\rangle\rangle = \left\{\prod_{i=1}^{m} x_i g^{\pm 1} x_i^{-1} : m \geq 0,\; x_i \in G\right\}.
-    \]
-    Look at how exact the dictionary to Definition~\ref{Principal Ideal} is! For a unital noncommutative ring $R$, the two-sided multiplication orbit $\{ras : r, s \in R\}$ is the ring-theoretic analogue of the conjugacy orbit $\{xgx^{-1}\}$, and because that orbit alone is not closed under the additive group operation $+$, we take the additive subgroup it generates---all \emph{finite sums} $\sum_{i=1}^{m} r_i a s_i$---to obtain the two-sided principal ideal $\langle a\rangle = RaR$, the exact ring-theoretic analogue of normal closure!
+    Thus, a principal ideal $\langle a\rangle = Ra$ is \emph{precisely} the orbit of $a$ under multiplication by $R$! Even better, because $R$ distributes over addition, this single orbit $Ra$ is automatically closed under addition and subtraction ($r_1 a - r_2 a = (r_1 - r_2)a$), so the orbit itself is already an additive subgroup without taking any further span. (Compare this to the \textbf{orbit of $a$ under the unit group $R^\times$}, namely $\{ua : u \in R^\times\}$: since units are invertible, two elements $a$ and $b$ lie in the same $R^\times$-orbit---called \textbf{associates}---if and only if they generate the \emph{exact same} principal ideal $\langle a\rangle = \langle b\rangle$!)
+    \item \textbf{Cyclic subgroups vs.\ normal closures:} In an abelian group $(G, +)$, the subgroup generated by $a$ is simply the cyclic subgroup $\langle a\rangle = \{na : n \in \Z\}$, and it is automatically normal---just as in a commutative ring $R$ with unity, the set of multiples $\langle a\rangle = \{ra : r \in R\}$ is automatically a two-sided ideal! (By contrast, in a \emph{non-abelian} group $G$, $\langle g\rangle$ is usually not normal, and building the smallest normal subgroup containing $g$---its \emph{normal closure}---requires taking finite products of conjugates $\prod_{i=1}^{m} x_i g^{\pm 1} x_i^{-1}$. That is the exact group-theoretic analogue of obstacle (2) above, where noncommutativity forces a two-sided principal ideal to use finite sums of two-sided multiples $\sum_{i=1}^{m} r_i a s_i$!)
 \end{itemize}
 \end{remark}
 
 \begin{example}[Classical Examples and Non-Examples of Principal Ideals]
 \leavevmode
 \begin{itemize}[itemsep=4pt, topsep=4pt]
-    \item \textbf{Trivial ideals:} In any ring $R$ with unity $1$, the zero ideal $\{0\} = \langle 0\rangle$ and the whole ring $R = \langle 1\rangle$ (or more generally $\langle u\rangle$ for any unit $u \in R^\times$) are principal ideals.
+    \item \textbf{Trivial ideals:} In any commutative ring $R$ with unity $1$, the zero ideal $\{0\} = \langle 0\rangle$ and the whole ring $R = \langle 1\rangle$ (or more generally $\langle u\rangle$ for any unit $u \in R^\times$) are principal ideals.
     \item \textbf{Multiples of $n$ in $\Z$:} Every ideal $n\Z = \{nk : k \in \Z\} = \langle n\rangle$ in $\Z$ is a principal ideal generated by $n$ (or equally well by $-n$, since $-1 \in \Z^\times$).
-    \item \textbf{Polynomial multiples in $R[x]$:} In $\R[x]$, the ideal $\langle x^2 + 1\rangle = \{(x^2 + 1)f(x) : f(x) \in \R[x]\}$ is principal. Likewise, $\langle x\rangle \subseteq R[x]$ (polynomials with zero constant term) is principal.
-    \item \textbf{A non-principal ideal in $\Zx$:} Consider the ideal $I = \langle x, 2\rangle \subseteq \Zx$ of polynomials with even constant term. We claim $I$ is \emph{not} principal! Suppose for the sake of contradiction that $\langle x, 2\rangle = \langle d(x)\rangle$ for some single polynomial $d(x) \in \Zx$. Since $2 \in \langle d(x)\rangle$, we have $2 = d(x)q(x)$ for some $q(x) \in \Zx$. Comparing degrees in the integral domain $\Zx$ gives $\deg(d) + \deg(q) = \deg(2) = 0$, so $d(x)$ must be a constant integer dividing $2$, meaning $d(x) \in \{\pm 1, \pm 2\}$:
+    \item \textbf{Polynomial multiples in $R[x]$:} For any commutative ring $R$ with unity, $\langle x\rangle = \{x f(x) : f(x) \in R[x]\} \subseteq R[x]$ (polynomials with zero constant term) is principal. Likewise, in $\R[x]$, the ideal $\langle x^2 + 1\rangle = \{(x^2 + 1)f(x) : f(x) \in \R[x]\}$ is principal.
+    \item \textbf{A non-principal ideal in $\Zx$:} Consider the ideal $I = (x, 2) \subseteq \Zx$ of polynomials with even constant term. We claim $I$ is \emph{not} principal! Suppose for the sake of contradiction that $(x, 2) = \langle d(x)\rangle$ for some single polynomial $d(x) \in \Zx$. Since $2 \in \langle d(x)\rangle$, we have $2 = d(x)q(x)$ for some $q(x) \in \Zx$. Comparing degrees in the integral domain $\Zx$ gives $\deg(d) + \deg(q) = \deg(2) = 0$, so $d(x)$ must be a constant integer dividing $2$, meaning $d(x) \in \{\pm 1, \pm 2\}$:
     \begin{itemize}[itemsep=2pt, topsep=2pt]
-        \item If $d(x) = \pm 1$, then $\langle d(x)\rangle = \Zx$, contradicting $1 \notin \langle x, 2\rangle$ (as $1$ has odd constant term).
-        \item If $d(x) = \pm 2$, then every polynomial in $\langle d(x)\rangle = \langle 2\rangle$ has \emph{all} coefficients even, contradicting $x \in \langle x, 2\rangle$ (whose coefficient of $x$ is $1$).
+        \item If $d(x) = \pm 1$, then $\langle d(x)\rangle = \Zx$, contradicting $1 \notin (x, 2)$ (as $1$ has odd constant term).
+        \item If $d(x) = \pm 2$, then every polynomial in $\langle d(x)\rangle = \langle 2\rangle$ has \emph{all} coefficients even, contradicting $x \in (x, 2)$ (whose coefficient of $x$ is $1$).
     \end{itemize}
-    Thus no single generator can produce $\langle x, 2\rangle$, so $\langle x, 2\rangle$ is a non-principal ideal!
-    \item \textbf{Noncommutative behaviour in $M_2(\R)$:} Let $E_{11} = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} \in M_2(\R)$. Computing its left, right, and two-sided principal ideals reveals three completely different sets:
-    \begin{itemize}[itemsep=2pt, topsep=2pt]
-        \item The principal \emph{left} ideal $\langle E_{11}\rangle_L = M_2(\R) E_{11} = \left\{\begin{pmatrix} a & 0 \\ c & 0 \end{pmatrix} : a, c \in \R\right\}$ consists of matrices whose second column is zero.
-        \item The principal \emph{right} ideal $\langle E_{11}\rangle_R = E_{11} M_2(\R) = \left\{\begin{pmatrix} a & b \\ 0 & 0 \end{pmatrix} : a, b \in \R\right\}$ consists of matrices whose second row is zero.
-        \item The principal \emph{two-sided} ideal $\langle E_{11}\rangle = M_2(\R) E_{11} M_2(\R)$ is the \emph{entire} matrix ring $M_2(\R)$! Indeed, letting $E_{21} = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$ and $E_{12} = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$, we can recover the identity matrix as a sum of two sandwich terms:
-        \[
-            I_2 = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} + \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix} = I_2 E_{11} I_2 + E_{21} E_{11} E_{12} \in \langle E_{11}\rangle,
-        \]
-        and once $I_2 \in \langle E_{11}\rangle$, absorbing any $A \in M_2(\R)$ gives $A = A I_2 \in \langle E_{11}\rangle$! (Notice also that $I_2$ has rank $2$, whereas every single sandwich product $R E_{11} S$ has rank at most $\operatorname{rank}(E_{11}) = 1$---a concrete demonstration of why finite \emph{sums} $\sum r_i a s_i$ are indispensable in Definition~\ref{Principal Ideal}!)
-    \end{itemize}
+    Thus no single generator can produce $(x, 2)$, so $(x, 2)$ is a non-principal ideal!
 \end{itemize}
 \end{example}
 
-In $\Zx$, we just saw an ideal $\langle x, 2\rangle$ that genuinely required two generators and could not be compressed down to one. By contrast, in rings like $\Z$, \emph{every} ideal can be generated by a single element! Integral domains with this remarkably clean property form one of the most important classes of rings in abstract algebra.
+In $\Zx$, we just saw an ideal $(x, 2)$ that genuinely required two generators and could not be compressed down to one. By contrast, in rings like $\Z$, \emph{every} ideal can be generated by a single element! Integral domains with this remarkably clean property form one of the most important classes of rings in abstract algebra. (Note that because every integral domain is commutative with unity by Definition~\ref{Integral Domain}, Definition~\ref{Principal Ideal in a Commutative Ring with Unity} applies directly here!)
 
 \begin{definition}[Principal Ideal Domain]\label{Principal Ideal Domain}
-An integral domain $R$ is called a \textbf{principal ideal domain} (abbreviated \textbf{PID}) if every ideal $I \subseteq R$ is a principal ideal; that is, for every ideal $I$ of $R$, there exists an element $a \in R$ such that $I = \langle a\rangle$.
+An integral domain $R$ is called a \textbf{principal ideal domain} (abbreviated \textbf{PID}) if every ideal $I \subseteq R$ is a principal ideal; that is, for every ideal $I$ of $R$, there exists an element $a \in R$ such that $I = \langle a\rangle = \{ra : r \in R\}$.
 \end{definition}
 
 Let us verify the classical families of PIDs---and see how the Division Algorithm is the secret engine powering almost all of them!
@@ -1073,8 +1059,8 @@ Then $r(x) = f(x) - q(x)g(x) \in I$. If $r(x) \neq 0$, then $r(x)$ would be a no
     \item \textbf{The Gaussian integers $\Z[i] = \{a + bi : a, b \in \Z\}$:} Equipped with ordinary complex addition and multiplication, $\Z[i]$ is a subring of $\C$ (hence an integral domain) and is a classical example of a PID from algebraic number theory. Just like $\Z$ and $F[x]$, one proves $\Z[i]$ is a PID by choosing a nonzero element $d \in I$ of minimal norm $N(a + bi) = a^2 + b^2$ and showing that rounding in the complex plane gives division with remainder of strictly smaller norm! (Rings with such a ``size + division with remainder'' structure are called \emph{Euclidean domains}, which we will explore in a later chapter.)
     \item \textbf{Classical non-examples of PIDs:}
     \begin{itemize}[itemsep=2pt, topsep=2pt]
-        \item \emph{$\Zx$ is NOT a PID:} Even though $\Z$ is a PID, adjoining $x$ destroys the PID property! As we proved earlier, $\langle x, 2\rangle \subseteq \Zx$ is not principal (precisely because $2$ is not invertible in $\Z$, blocking polynomial division of $x$ by $2$). In fact, $R[x]$ is a PID \emph{if and only if} $R$ is a field!
-        \item \emph{$F[x, y]$ (polynomials in two variables over a field $F$) is NOT a PID:} Viewing $F[x, y] = (F[x])[y]$, the coefficient ring $F[x]$ is not a field (for instance, $x$ is not a unit). By an argument identical to $\langle x, 2\rangle \subseteq \Zx$, the ideal $\langle x, y\rangle \subseteq F[x, y]$ of polynomials with zero constant term cannot be generated by any single polynomial $d(x, y)$.
+        \item \emph{$\Zx$ is NOT a PID:} Even though $\Z$ is a PID, adjoining $x$ destroys the PID property! As we proved earlier, $(x, 2) \subseteq \Zx$ is not principal (precisely because $2$ is not invertible in $\Z$, blocking polynomial division of $x$ by $2$). In fact, $R[x]$ is a PID \emph{if and only if} $R$ is a field!
+        \item \emph{$F[x, y]$ (polynomials in two variables over a field $F$) is NOT a PID:} Viewing $F[x, y] = (F[x])[y]$, the coefficient ring $F[x]$ is not a field (for instance, $x$ is not a unit). By an argument identical to $(x, 2) \subseteq \Zx$, the ideal $(x, y) \subseteq F[x, y]$ of polynomials with zero constant term cannot be generated by any single polynomial $d(x, y)$.
         \item \emph{$\Z_6$ (or $\Z_n$ for composite $n$) is NOT a PID:} Be careful with definitions! Every ideal of $\Z_6$ \emph{is} actually principal (its ideals are $\langle 0\rangle, \langle 1\rangle, \langle 2\rangle, \langle 3\rangle$), yet $\Z_6$ is \emph{not} a PID because it has zero divisors ($2 \cdot 3 \equiv 0$) and therefore fails to be an integral domain! (A commutative unital ring in which every ideal is principal, even allowing zero divisors, is instead called a \emph{principal ideal ring}, or \emph{PIR}.)
     \end{itemize}
 \end{itemize}
